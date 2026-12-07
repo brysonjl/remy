@@ -1,2 +1,16 @@
-<?xml version="1.0"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>Remy</title><item><title>malformed test</title><sparkle:version>8</sparkle:version><enclosure url="https://github.com/brysonjl/remy/releases/download/v0.2.91/Remy-0.2.91-arm64.zip"
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>Remy</title>
+    <link>https://brysonjl.github.io/remy/appcast.xml</link>
+    <item>
+      <title>Remy 0.2.91</title>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>0.2.91</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://github.com/brysonjl/remy/releases/tag/v0.2.91</sparkle:releaseNotesLink>
+      <pubDate>Mon, 07 Dec 2026 20:30:28 +0000</pubDate>
+      <enclosure url="https://github.com/brysonjl/remy/releases/download/v0.2.91/Remy-0.2.91-arm64.zip" length="23128164" type="application/octet-stream" sparkle:edSignature="fGvqSmnKfMzU8jK93SGKWaIDS8FHGwTp/86FYiZ/ijCOJuCfV4WwNcsIQ4X/0rML8ZSzdFsT4Dby1I3rrFldDA==" />
+    </item>
+  </channel>
+</rss>
