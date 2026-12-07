@@ -1,9 +1,10 @@
 # Auto-update plan
 
-Status: implementation exists on the `feature/auto-update` branch. The trust
-keys are not generated and the feed is not published. Releases stay manual
-until the public key file is committed through a reviewed change and a
-rehearsal passes. This plan must stay consistent with
+Status: implementation is merged. The signing key exists in the owner's
+keychain and its public key is in `app/Config/sparkle-public-ed-key.txt` on
+the key-file PR branch, where rehearsal candidates are built. The feed is not
+published. Releases from main stay manual until that PR merges after a
+passing rehearsal. This plan must stay consistent with
 [app/RELEASE.md](../../app/RELEASE.md) and
 [release readiness](../release-readiness.md).
 
@@ -155,9 +156,10 @@ flowchart LR
 
 ### 4. Sequencing
 
-1. Implementation on this branch (done as of this writing; see status).
-2. Security review of this plan. Generate keys and write the custody note.
-3. Rehearsal (below), with the public key committed on the rehearsal branch.
+1. Implementation (merged).
+2. Security review of this plan. Generate keys and write the custody note
+   (keys generated and backed up).
+3. Rehearsal (below), built from the key-file PR branch.
 4. Merge the key file through a reviewed PR. This enables the sparkle policy.
 5. First Sparkle-enabled release ships as a manual DMG install. Later
    releases reach opted-in users through the feed. The manual DMG path stays
