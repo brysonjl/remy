@@ -600,6 +600,10 @@ enum DictationContextClassifier {
         return (.other, true)
     }
 
+    nonisolated static func isTerminalApplication(bundleIdentifier: String?) -> Bool {
+        terminalBundleIdentifiers.contains(bundleIdentifier?.lowercased() ?? "")
+    }
+
     nonisolated static func isBrowserApplication(bundleIdentifier: String?) -> Bool {
         browserBundleIdentifiers.contains(bundleIdentifier?.lowercased() ?? "")
     }
@@ -608,7 +612,7 @@ enum DictationContextClassifier {
         "com.apple.terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty",
         "net.kovidgoyal.kitty", "org.alacritty", "org.wezfurlong.wezterm",
         "dev.warp.warp-stable", "dev.warp.warp-preview", "co.zeit.hyper",
-        "org.tabby", "com.raphaelamorim.rio",
+        "org.tabby", "com.raphaelamorim.rio", "com.superlogical.rex",
     ]
 
     private nonisolated static let codingAgentBundleIdentifiers: Set<String> = [

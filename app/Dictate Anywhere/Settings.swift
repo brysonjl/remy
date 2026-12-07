@@ -1476,6 +1476,24 @@ final class Settings {
         }
     }
 
+    /// Bundle IDs the user chose to auto-paste into after pasting by hand.
+    var learnedPasteApps: [String] {
+        didSet { UserDefaults.standard.set(learnedPasteApps, forKey: LearnedPasteApps.allowedKey) }
+    }
+
+    /// Bundle IDs the user asked never to be offered again.
+    var declinedLearnedPasteApps: [String] {
+        didSet { UserDefaults.standard.set(declinedLearnedPasteApps, forKey: LearnedPasteApps.declinedKey) }
+    }
+
+    func recordLearnedPasteDecision(_ bundleIdentifier: String, allow: Bool) {
+        if allow {
+            if !learnedPasteApps.contains(bundleIdentifier) { learnedPasteApps.append(bundleIdentifier) }
+        } else if !declinedLearnedPasteApps.contains(bundleIdentifier) {
+            declinedLearnedPasteApps.append(bundleIdentifier)
+        }
+    }
+
     /// The saved choice, with a deleted custom style reported as the category default.
     func dictationWritingStyleSelection(for category: DictationContextCategory) -> DictationWritingStyleSelection {
         let selection: DictationWritingStyleSelection
@@ -2024,6 +2042,8 @@ final class Settings {
             defaults.data(forKey: Keys.extendedDictationWritingStyles)
         )
         dictationWritingStyleLibrary = .loaded(from: defaults.data(forKey: Keys.dictationWritingStyleLibrary))
+        learnedPasteApps = defaults.stringArray(forKey: LearnedPasteApps.allowedKey) ?? []
+        declinedLearnedPasteApps = defaults.stringArray(forKey: LearnedPasteApps.declinedKey) ?? []
         if let rulesData = defaults.data(forKey: Keys.dictationAppRules),
            let decodedRules = try? JSONDecoder().decode([DictationAppRule].self, from: rulesData) {
             dictationAppRules = decodedRules
