@@ -1,10 +1,9 @@
 # Auto-update plan
 
-Status: implementation is merged. The signing key exists in the owner's
-keychain and its public key is in `app/Config/sparkle-public-ed-key.txt` on
-the key-file PR branch, where rehearsal candidates are built. The feed is not
-published. Releases from main stay manual until that PR merges after a
-passing rehearsal. This plan must stay consistent with
+Status: enabled. The rehearsal passed on 2026-12-07
+([record](../../validation/results/2026-12-07-update-rehearsal/README.md)),
+the public key is in `app/Config/sparkle-public-ed-key.txt` on main, and 0.3.0
+is the first Sparkle-enabled release, with its appcast on `gh-pages`. This plan must stay consistent with
 [app/RELEASE.md](../../app/RELEASE.md) and
 [release readiness](../release-readiness.md).
 
@@ -159,9 +158,10 @@ flowchart LR
 1. Implementation (merged).
 2. Security review of this plan. Generate keys and write the custody note
    (keys generated and backed up).
-3. Rehearsal (below), built from the key-file PR branch.
-4. Merge the key file through a reviewed PR. This enables the sparkle policy.
-5. First Sparkle-enabled release ships as a manual DMG install. Later
+3. Rehearsal (below), built from the key-file PR branch (passed).
+4. Merge the key file through a reviewed PR. This enables the sparkle policy
+   (done).
+5. First Sparkle-enabled release (0.3.0) ships as a manual DMG install. Later
    releases reach opted-in users through the feed. The manual DMG path stays
    supported and is released alongside.
 

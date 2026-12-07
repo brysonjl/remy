@@ -1,6 +1,6 @@
 # Open source release readiness
 
-Remy's source is public, and 0.2.1 is available as an early beta prerelease DMG.
+Remy's source is public, and 0.3.0 is available as an early beta prerelease DMG.
 The public name is Remy, with bundle identifier `io.github.brysonjl.remy`
 (Dev: `.dev`). The first binary scope is Apple silicon with manual updates;
 Intel support and an automatic update feed require separate validation (see the
@@ -51,6 +51,8 @@ remaining gates below are open; see the
 [0.2.0 release record](../validation/results/2026-11-09-release-0.2.0/README.md).
 0.2.1 followed on 2026-11-16; see the
 [0.2.1 release record](../validation/results/2026-11-16-release-0.2.1/README.md).
+0.3.0, the first release with opt-in in-app updates, followed on 2026-12-07; see the
+[0.3.0 release record](../validation/results/2026-12-07-release-0.3.0/README.md).
 
 | Gate | Required result |
 | --- | --- |
