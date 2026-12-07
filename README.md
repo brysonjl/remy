@@ -132,8 +132,9 @@ Then explore **Transcript Cleanup** to choose a cleanup model, and
 your own API key, which is stored in your macOS Keychain.
 
 **Requirements:** an Apple silicon Mac (M1 or later). The app targets macOS 14 and
-later; testing so far has been on recent macOS releases. Updates are manual for
-now: download the new DMG and replace the app.
+later; testing so far has been on recent macOS releases. From 0.3.0, turn on
+**Settings → General → Updates** to receive later releases in place (off by
+default); otherwise download the new DMG and replace the app.
 
 ## Privacy
 
@@ -157,7 +158,7 @@ Details: [privacy and data lifecycle](docs/privacy.md).
 | **Cleanup, bring your own** | OpenRouter and any OpenAI-compatible endpoint, with named profiles; keys in the Keychain |
 | **Delivery** | Accessibility-based insertion with destination and clipboard checks, and manual paste as a fallback |
 | **Storage** | Local history, recovery and settings in `~/Library/Application Support/io.github.brysonjl.remy` |
-| **Updates** | Manual, from notarized DMGs on GitHub Releases |
+| **Updates** | Opt-in in-app updates from 0.3.0 (signed, approval required), or notarized DMGs on GitHub Releases |
 
 More detail: [architecture and session contracts](docs/architecture.md),
 [cleanup policy](docs/cleanup-policy.md) and

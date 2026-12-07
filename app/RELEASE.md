@@ -2,13 +2,14 @@
 
 The initial binary release target is **Apple silicon (arm64), manual updates,
 DMG installation**. Manual remains the default and the DMG remains the primary
-artifact. An opt-in Sparkle update policy is implemented but off until the
-public key file is committed and a rehearsal passes; see the
+artifact. Since 0.3.0 the public key file is committed, so release builds use
+the opt-in Sparkle policy; see the
 [auto-update plan](../docs/engineering/auto-update-plan.md). The first prerelease, 0.1.0, was published on 2026-11-07
 ([release record](../validation/results/2026-11-07-release-0.1.0/README.md)); 0.2.0 on 2026-11-09
-([release record](../validation/results/2026-11-09-release-0.2.0/README.md)); the latest, 0.2.1, on
-2026-11-16 ([release record](../validation/results/2026-11-16-release-0.2.1/README.md)). Intel support is outside this first release scope, and no published release
-contains a working updater. Existing development
+([release record](../validation/results/2026-11-09-release-0.2.0/README.md)); 0.2.1 on 2026-11-16
+([release record](../validation/results/2026-11-16-release-0.2.1/README.md)); the latest, 0.3.0, on
+2026-12-07 ([release record](../validation/results/2026-12-07-release-0.3.0/README.md)). Intel support is outside this first release scope. 0.3.0 is the first
+release with a working updater; earlier versions must install it from the DMG. Existing development
 versions (`2.12.16`, build `58`) are inherited metadata, not Remy's release history.
 
 ## Candidate prerequisites
