@@ -19,6 +19,16 @@ personal audio/text, clipboard contents, titles, URLs, and signing information.
 Share only the evidence needed to reproduce the issue. Do not test against other
 people's data, accounts, or running apps without their permission.
 
+## Update signing
+
+Remy can check for updates through Sparkle, only after a user opts in or runs a
+manual check. Updates are verified against an EdDSA public key built into the app.
+The matching private key signs release archives and is held only by the maintainer.
+If it were compromised, an attacker who also controlled the feed could run
+arbitrary code on opted-in Macs. Users can turn off automatic checks in Settings.
+Report a suspected feed or key compromise through the private channel above. See
+the [auto-update plan](docs/engineering/auto-update-plan.md).
+
 ## Supported versions and disclosure
 
 Fixes target the main branch and the next release; the current release is the

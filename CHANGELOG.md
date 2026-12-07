@@ -3,6 +3,11 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## Unreleased
+
+- **Opt-in update checks** for future signed releases, off by default. This
+  version itself still installs manually.
+
 ## 0.2.1 — 2026-11-16 (early beta prerelease)
 
 - **ChatGPT dictation is no longer rewritten.** ChatGPT's empty message box
