@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import AppKit
 
 struct SettingsView: View {
     @Environment(AppState.self) private var appState
@@ -74,6 +75,16 @@ struct SettingsView: View {
                 DSHint(text: settings.dictationDestination.caption + " Changes apply to your next dictation.")
                     .padding(.horizontal, DS.Spacing.rowHorizontal)
                     .padding(.bottom, 14)
+            }
+
+            DSSection(overline: "Always paste into") {
+                DSCardCaption(text: "When you paste a copied dictation yourself, \(RemyIdentity.displayName) offers to paste into that app automatically. Multi-line text is still only copied.")
+                ForEach(settings.learnedPasteApps, id: \.self) { bundleIdentifier in
+                    DSDivider()
+                    learnedPasteAppRow(bundleIdentifier) {
+                        settings.learnedPasteApps.removeAll { $0 == bundleIdentifier }
+                    }
+                }
             }
 
             if settings.engineChoice != .assemblyAI {
@@ -198,5 +209,26 @@ struct SettingsView: View {
                 Task { await appState.prepareActiveEngine() }
             }
         }
+    }
+
+    private func learnedPasteAppRow(_ bundleIdentifier: String, remove: @escaping () -> Void) -> some View {
+        let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier)
+        let name = url?.deletingPathExtension().lastPathComponent ?? bundleIdentifier
+        return HStack(spacing: 10) {
+            if let url {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                    .accessibilityHidden(true)
+            }
+            Text(name)
+                .font(DS.Fonts.ui(13.5, .medium))
+                .foregroundStyle(DS.Colors.ink)
+            Spacer(minLength: 0)
+            DSIconButton(systemImage: "trash", tint: DS.Colors.destructive,
+                         accessibilityLabel: "Stop always pasting into \(name)", action: remove)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, DS.Spacing.rowHorizontal)
     }
 }
