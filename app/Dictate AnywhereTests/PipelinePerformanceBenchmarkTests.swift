@@ -17,12 +17,6 @@ final class PipelinePerformanceBenchmarkTests: XCTestCase {
         #endif
     }
 
-    func testPasteScriptPrecompilesWithoutExecuting() async {
-        let inserter = TextInserter()
-        let ready = await inserter.prewarmPasteScript()
-        XCTAssertTrue(ready)
-    }
-
     func testAudioPollingBenchmark() throws {
         try requireBenchmark()
         let sampleWindow = Array((0..<1_600).map { index in
@@ -86,54 +80,6 @@ final class PipelinePerformanceBenchmarkTests: XCTestCase {
         print(
             "PIPELINE_BENCHMARK component=insertion_prepare cases=\(iterations * 4_000) "
             + "elapsed=\(elapsed)"
-        )
-    }
-
-    func testPasteScriptCacheBenchmark() async throws {
-        try requireBenchmark()
-        let source = """
-            tell application "System Events"
-                keystroke "v" using command down
-            end tell
-            """
-        let compileCount = max(1, iterations * 10)
-        // Match the paste path's worker queue; compiling on the main thread
-        // triggers a responsiveness diagnostic and skews the baseline.
-        let (uncachedElapsed, compileError) = await withCheckedContinuation { continuation in
-            DispatchQueue.global(qos: .userInitiated).async {
-                let startedAt = ContinuousClock.now
-                var failure: String?
-                for _ in 0..<compileCount {
-                    var error: NSDictionary?
-                    guard let script = NSAppleScript(source: source),
-                          script.compileAndReturnError(&error) else {
-                        failure = String(describing: error)
-                        break
-                    }
-                }
-                continuation.resume(returning: (startedAt.duration(to: .now), failure))
-            }
-        }
-        XCTAssertNil(compileError, "AppleScript compile failed: \(compileError ?? "unknown")")
-
-        let inserter = TextInserter()
-        let firstCachedStartedAt = ContinuousClock.now
-        let firstCachedReady = await inserter.prewarmPasteScript()
-        let firstCachedElapsed = firstCachedStartedAt.duration(to: .now)
-        XCTAssertTrue(firstCachedReady)
-
-        let cachedStartedAt = ContinuousClock.now
-        var allCachedReady = true
-        for _ in 0..<compileCount {
-            let ready = await inserter.prewarmPasteScript()
-            allCachedReady = allCachedReady && ready
-        }
-        let cachedElapsed = cachedStartedAt.duration(to: .now)
-        XCTAssertTrue(allCachedReady)
-
-        print(
-            "PIPELINE_BENCHMARK component=paste_script_compile count=\(compileCount) "
-            + "uncached=\(uncachedElapsed) first_cached=\(firstCachedElapsed) cached=\(cachedElapsed)"
         )
     }
 

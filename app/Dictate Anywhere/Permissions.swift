@@ -2,34 +2,24 @@
 //  Permissions.swift
 //  Dictate Anywhere
 //
-//  Microphone, Accessibility, and Automation permission checks.
+//  Microphone and Accessibility permission checks.
 //
 
 import Foundation
 import AVFoundation
 import AppKit
-import CoreServices
 
 @Observable
 final class Permissions {
     enum Kind {
         case microphone
         case accessibility
-        case automation
-    }
-
-    enum AutomationAuthorization: Sendable {
-        case unknown
-        case granted
-        case denied
     }
 
     // MARK: - State
 
     private(set) var hasChecked = false
     var micGranted: Bool = false
-    private(set) var automationAuthorization: AutomationAuthorization = .unknown
-    var automationDenied: Bool { automationAuthorization == .denied }
     var accessibilityGranted: Bool = false {
         didSet {
             guard oldValue != accessibilityGranted else { return }
@@ -52,53 +42,29 @@ final class Permissions {
     private let queue = DispatchQueue(label: "com.dictate-anywhere.permissions", qos: .userInitiated)
     private var pollingTimer: Timer?
     private let statusProvider: @Sendable () -> (mic: Bool, accessibility: Bool)
-    private let automationStatusProvider: @Sendable () -> AutomationAuthorization
 
     // MARK: - Initialization
 
-    init(
-        statusProvider: (@Sendable () -> (mic: Bool, accessibility: Bool))? = nil,
-        automationStatusProvider: (@Sendable () -> AutomationAuthorization)? = nil
-    ) {
+    init(statusProvider: (@Sendable () -> (mic: Bool, accessibility: Bool))? = nil) {
         self.statusProvider = statusProvider ?? Self.currentStatus
-        self.automationStatusProvider = automationStatusProvider ?? Self.currentAutomationAuthorization
     }
 
     // MARK: - Public Methods
 
     /// Checks all permissions without prompting (async, off MainActor).
     func refresh() async {
-        await refresh(includeAutomation: true)
-    }
-
-    /// The dictation hot path only needs the two permissions it uses directly.
-    /// Automation is checked at startup/activation and by actual paste results.
-    func refreshForDictation() async {
-        await refresh(includeAutomation: false)
-    }
-
-    private func refresh(includeAutomation: Bool) async {
         let provider = statusProvider
-        let automationProvider = automationStatusProvider
-        let (mic, accessibility, automation) = await withCheckedContinuation { continuation in
-            queue.async {
-                let (mic, accessibility) = provider()
-                let automation = includeAutomation ? automationProvider() : nil
-                continuation.resume(returning: (mic, accessibility, automation))
-            }
+        let (mic, accessibility) = await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: provider()) }
         }
         micGranted = mic
         accessibilityGranted = accessibility
-        if let automation, automation != .unknown {
-            automationAuthorization = automation
-        }
         hasChecked = true
     }
 
-    /// Actual paste results are more reliable than a read-only preflight when
-    /// System Events is not running or macOS reports an unknown consent state.
-    func recordAutomationPastePermission(denied: Bool) {
-        automationAuthorization = denied ? .denied : .granted
+    /// The dictation hot path checks the same two permissions.
+    func refreshForDictation() async {
+        await refresh()
     }
 
     /// The banner uses one entry point, while macOS determines whether a
@@ -120,8 +86,6 @@ final class Permissions {
             }
         case .accessibility:
             openAccessibilitySettings()
-        case .automation:
-            openAutomationSettings()
         }
     }
 
@@ -182,12 +146,6 @@ final class Permissions {
         }
     }
 
-    func openAutomationSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
     /// Starts polling accessibility permission every ~2.5 seconds.
     /// Automatically stops once all permissions are granted.
     func startPolling() {
@@ -217,19 +175,5 @@ final class Permissions {
             AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
             AXIsProcessTrusted()
         )
-    }
-
-    /// Read-only Automation preflight. Unknown means no warning until an actual
-    /// paste provides a definite answer; this never requests consent at startup.
-    private nonisolated static func currentAutomationAuthorization() -> AutomationAuthorization {
-        let target = NSAppleEventDescriptor(bundleIdentifier: "com.apple.systemevents")
-        let status = AEDeterminePermissionToAutomateTarget(
-            target.aeDesc, typeWildCard, typeWildCard, false
-        )
-        switch status {
-        case noErr: return .granted
-        case OSStatus(errAEEventNotPermitted): return .denied
-        default: return .unknown
-        }
     }
 }

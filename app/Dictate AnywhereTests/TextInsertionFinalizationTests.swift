@@ -54,7 +54,7 @@ final class TextInsertionFinalizationTests: XCTestCase {
         var selection = edit.range
         var fallbackCount = 0
         let delivery = await TextInserter.deliverToTarget(
-            isTargetReady: { true }, pasteScript: { .possiblyDispatched },
+            isTargetReady: { true }, pasteMenu: { .possiblyDispatched },
             pasteEvent: { fallbackCount += 1; return true })
         await TextInserter.finalizeListPaste(delivery: delivery, insertionText: insertion,
             replacementText: edit.replacement, clipboardChangeCount: changeCount, pasteboard: pasteboard,

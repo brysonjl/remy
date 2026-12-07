@@ -26,7 +26,6 @@ struct AttentionIssue: Identifiable, Equatable {
         case recordingFailed
         case appleSpeechUnsupported
         case cleanup(CleanupProblem)
-        case automation
     }
 
     let id: ID
@@ -42,7 +41,6 @@ struct AttentionIssue: Identifiable, Equatable {
         accessibilityGranted: Bool,
         engineChoice: TranscriptionEngineChoice,
         speechSetupNeeded: Bool,
-        automationDenied: Bool,
         speechPreparationFailed: Bool = false,
         recoveryError: String? = nil,
         recordingError: String? = nil,
@@ -134,16 +132,6 @@ struct AttentionIssue: Identifiable, Equatable {
 
         for problem in cleanupProblems {
             issues.append(cleanupIssue(problem))
-        }
-
-        if permissionsChecked && automationDenied {
-            issues.append(AttentionIssue(
-                id: .automation,
-                title: "System Events access is off",
-                message: "Allow System Events for AppleScript paste. Keyboard paste still works.",
-                actionTitle: "Open Settings",
-                isOptional: true
-            ))
         }
 
         return issues

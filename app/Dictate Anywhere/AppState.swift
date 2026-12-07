@@ -526,7 +526,6 @@ final class AppState {
             accessibilityGranted: permissions.accessibilityGranted,
             engineChoice: settings.engineChoice,
             speechSetupNeeded: speechSetupNeeded,
-            automationDenied: permissions.automationDenied,
             speechPreparationFailed: enginePreparationError != nil,
             recoveryError: recoveryStore.errorMessage,
             recordingError: recordingStartError,
@@ -629,8 +628,6 @@ final class AppState {
             } else {
                 selectedPage = .aiPostProcessing
             }
-        case .automation:
-            Task { await permissions.resolve(.automation) }
         }
     }
 
@@ -839,13 +836,6 @@ final class AppState {
             }
         }
         isPreparingHistory = false
-        guard !isShuttingDown else { return }
-        // Compilation uses the paste worker queue and is independent of the
-        // model toggle. Await it before enabling the dictation hotkey.
-        let pasteScriptReady = await textInserter.prewarmPasteScript()
-        if !pasteScriptReady {
-            logger.warning("Startup paste script compilation failed; paste will retry on first use")
-        }
         guard !isShuttingDown else { return }
         await PerfTrace.measure("app.permissionCheck") { await permissions.refresh() }
         guard !isShuttingDown else { return }
