@@ -14,5 +14,8 @@
 	<false/>
 	<key>SUAutomaticallyUpdate</key>
 	<false/>
+	<!-- Hides Sparkle's "install updates automatically" option: installs always need approval. -->
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
 </dict>
 </plist>

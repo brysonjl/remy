@@ -55,8 +55,10 @@ downloaded from the release URL matched its SHA256.
 
 - Sparkle's update window offers "Automatically download and install updates
   in the future". Ticking it would allow silent installs, contrary to the plan
-  and the Settings caption. Fix: set `SUAllowsAutomaticUpdates` to false in
-  Info.plist, which hides the option, and assert it in the verifier.
+  and the Settings caption. Fixed after the rehearsal on the same branch:
+  `SUAllowsAutomaticUpdates` is false in Info.plist, which hides the option,
+  and `check.py` and the release verifier require it. Confirm the option is
+  gone in the update window during the first real Sparkle update.
 - The release-notes pane renders the full GitHub release page. It works but is
   cramped; a plain release-notes page would read better.
 
