@@ -38,7 +38,7 @@ class BundlePolicyTests(unittest.TestCase):
 
     def signing_output(self, *, details=None, entitlements=None):
         details = details if details is not None else 'TeamIdentifier=TESTTEAMID\nAuthority=Developer ID Application: Fixture\nCodeDirectory flags=0x10000(runtime)\n'
-        entitlements = entitlements if entitlements is not None else {'com.apple.security.automation.apple-events': True}
+        entitlements = entitlements if entitlements is not None else {'com.apple.security.device.audio-input': True}
         def output(args, **kwargs):
             if args[0] == 'codesign':
                 return plistlib.dumps(entitlements) if '--entitlements' in args else details
@@ -54,7 +54,7 @@ class BundlePolicyTests(unittest.TestCase):
             ({'details': 'TeamIdentifier=WRONG\nAuthority=Developer ID Application: Fixture\n(runtime)\n'}, 'identity/team'),
             ({'details': 'TeamIdentifier=TESTTEAMID\nAuthority=Developer ID Application: Fixture\n'}, 'runtime'),
             ({'entitlements': {'com.apple.security.get-task-allow': True}}, 'Debug entitlement'),
-            ({'entitlements': {}}, 'automation entitlement'),
+            ({'entitlements': {'com.apple.security.automation.apple-events': True}}, 'automation entitlement'),
         ]
         for parameters, reason in cases:
             with self.subTest(reason=reason):

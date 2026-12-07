@@ -10,8 +10,7 @@ final class AttentionIssueTests: XCTestCase {
             microphoneCanPrompt: false,
             accessibilityGranted: false,
             engineChoice: .parakeet,
-            speechSetupNeeded: false,
-            automationDenied: true
+            speechSetupNeeded: false
         )
 
         XCTAssertTrue(issues.isEmpty)
@@ -24,13 +23,11 @@ final class AttentionIssueTests: XCTestCase {
             microphoneCanPrompt: false,
             accessibilityGranted: false,
             engineChoice: .parakeet,
-            speechSetupNeeded: true,
-            automationDenied: true
+            speechSetupNeeded: true
         )
 
-        XCTAssertEqual(issues.map(\.id), [.microphone, .accessibility, .speechSetup, .automation])
+        XCTAssertEqual(issues.map(\.id), [.microphone, .accessibility, .speechSetup])
         XCTAssertEqual(issues.first?.actionTitle, "Open Settings")
-        XCTAssertTrue(issues.last?.isOptional == true)
     }
 
     func testFirstMicrophoneRequestUsesConsentButtonTitle() {
@@ -40,8 +37,7 @@ final class AttentionIssueTests: XCTestCase {
             microphoneCanPrompt: true,
             accessibilityGranted: true,
             engineChoice: .appleSpeech,
-            speechSetupNeeded: false,
-            automationDenied: false
+            speechSetupNeeded: false
         )
 
         XCTAssertEqual(issues.first?.actionTitle, "Allow Microphone")
@@ -54,34 +50,10 @@ final class AttentionIssueTests: XCTestCase {
             microphoneCanPrompt: false,
             accessibilityGranted: true,
             engineChoice: .appleSpeech,
-            speechSetupNeeded: false,
-            automationDenied: false
+            speechSetupNeeded: false
         )
 
         XCTAssertTrue(issues.isEmpty)
-    }
-
-    func testOptionalAutomationIssueAppearsOnlyAfterConfirmedDenial() {
-        let issues = AttentionIssue.pending(
-            permissionsChecked: true,
-            microphoneGranted: true,
-            microphoneCanPrompt: false,
-            accessibilityGranted: true,
-            engineChoice: .assemblyAI,
-            speechSetupNeeded: false,
-            automationDenied: true
-        )
-
-        XCTAssertEqual(issues.map(\.id), [.automation])
-        XCTAssertEqual(PasteScriptOutcome.fromAppleScriptError(nil), .success)
-        XCTAssertEqual(
-            PasteScriptOutcome.fromAppleScriptError([NSAppleScript.errorNumber: -1743]),
-            .automationDenied
-        )
-        XCTAssertEqual(
-            PasteScriptOutcome.fromAppleScriptError([NSAppleScript.errorNumber: -1728]),
-            .possiblyDispatched
-        )
     }
 
     func testAppleSpeechAndAssemblyAISetupUseTheSharedCarousel() {
@@ -92,8 +64,7 @@ final class AttentionIssueTests: XCTestCase {
                 microphoneCanPrompt: false,
                 accessibilityGranted: true,
                 engineChoice: engine,
-                speechSetupNeeded: true,
-                automationDenied: false
+                speechSetupNeeded: true
             )
 
             XCTAssertEqual(issues.map(\.id), [.speechSetup])
@@ -109,7 +80,6 @@ final class AttentionIssueTests: XCTestCase {
             accessibilityGranted: true,
             engineChoice: .parakeet,
             speechSetupNeeded: true,
-            automationDenied: false,
             speechPreparationFailed: true
         )
 
@@ -126,11 +96,10 @@ final class AttentionIssueTests: XCTestCase {
             accessibilityGranted: true,
             engineChoice: .parakeet,
             speechSetupNeeded: false,
-            automationDenied: true,
             recoveryError: message
         )
 
-        XCTAssertEqual(issues.map(\.id), [.recovery, .automation])
+        XCTAssertEqual(issues.map(\.id), [.recovery])
         XCTAssertEqual(issues[0].message, message)
         XCTAssertEqual(issues[0].actionTitle, "Dismiss")
     }
@@ -144,7 +113,6 @@ final class AttentionIssueTests: XCTestCase {
                 accessibilityGranted: true,
                 engineChoice: .parakeet,
                 speechSetupNeeded: false,
-                automationDenied: false,
                 recoveryError: recoveryError,
                 recordingError: "Failed to start recording: no microphone"
             ).map(\.id)
@@ -166,7 +134,6 @@ final class AttentionIssueTests: XCTestCase {
             accessibilityGranted: false,
             engineChoice: .appleSpeech,
             speechSetupNeeded: true,
-            automationDenied: true,
             cleanupProblems: [.s1MiniLanguageUnsupported, .s1MiniNotDownloaded]
         )
 
@@ -175,8 +142,7 @@ final class AttentionIssueTests: XCTestCase {
             .accessibility,
             .speechSetup,
             .cleanup(.s1MiniLanguageUnsupported),
-            .cleanup(.s1MiniNotDownloaded),
-            .automation
+            .cleanup(.s1MiniNotDownloaded)
         ])
         XCTAssertTrue(issues[3].isOptional)
         XCTAssertTrue(issues[4].isOptional)
@@ -190,7 +156,6 @@ final class AttentionIssueTests: XCTestCase {
             accessibilityGranted: true,
             engineChoice: .parakeet,
             speechSetupNeeded: true,
-            automationDenied: false,
             legacyAppleSpeechMigrationPending: true,
             appleSpeechUnsupportedSelection: true,
             appleSpeechRequiresMacOS26: true,

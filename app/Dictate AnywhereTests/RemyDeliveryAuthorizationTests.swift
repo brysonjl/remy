@@ -91,15 +91,15 @@ final class RemyDeliveryAuthorizationTests: XCTestCase {
     }
 
     @MainActor
-    func testClaimedScriptFailureNeverFallsBackToKeyboardPaste() async {
+    func testClaimedMenuPasteFailureNeverFallsBackToKeyboardPaste() async {
         let lease = RemyDeliveryAuthorization()
         XCTAssertTrue(lease.consumeClipboard())
         XCTAssertTrue(lease.performClipboardMutation { true })
         var keyboardAttempts = 0
         let result = await TextInserter.deliverToTarget(isTargetReady: { true }, authorization: lease,
-            pasteScript: {
+            pasteMenu: {
                 XCTAssertTrue(lease.consumePaste())
-                return .automationDenied // Conservative: worker already claimed possible dispatch.
+                return .preDispatchFailed // Conservative: worker already claimed possible dispatch.
             }, pasteEvent: { keyboardAttempts += 1; return true })
         XCTAssertEqual(result, .possiblyDispatched)
         XCTAssertEqual(keyboardAttempts, 0)
@@ -115,7 +115,7 @@ final class RemyDeliveryAuthorizationTests: XCTestCase {
         var keyboardAttempts = 0
         let task = Task { @MainActor in
             await TextInserter.deliverToTarget(isTargetReady: { true }, authorization: lease,
-                pasteScript: {
+                pasteMenu: {
                     await withCheckedContinuation { continuation in
                         resumeWorker = continuation
                         queued.fulfill()

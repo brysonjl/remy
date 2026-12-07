@@ -7,20 +7,20 @@ final class PrivacyRegressionTests: XCTestCase {
         var dispatched = false
         let result = await TextInserter.deliverToTarget(
             isTargetReady: { false },
-            pasteScript: { dispatched = true; return .success },
+            pasteMenu: { dispatched = true; return .success },
             pasteEvent: { dispatched = true; return true }
         )
         XCTAssertEqual(result, .copiedOnly)
         XCTAssertFalse(dispatched)
     }
 
-    func testFocusChangeDuringScriptPreventsKeyboardFallback() async {
-        for failure in [PasteScriptOutcome.preDispatchFailed, .automationDenied] {
+    func testFocusChangeDuringMenuPastePreventsKeyboardFallback() async {
+        for failure in [NativePasteOutcome.preDispatchFailed] {
             var focused = true
             var fallback = false
             let result = await TextInserter.deliverToTarget(
                 isTargetReady: { focused },
-                pasteScript: { focused = false; return failure },
+                pasteMenu: { focused = false; return failure },
                 pasteEvent: { fallback = true; return true }
             )
             XCTAssertEqual(result, .copiedOnly)
@@ -28,39 +28,32 @@ final class PrivacyRegressionTests: XCTestCase {
         }
     }
 
-    func testScriptRejectingDestinationNeverFallsBackEvenIfFocusReturns() async {
+    func testMenuRejectingDestinationNeverFallsBackEvenIfFocusReturns() async {
         var fallback = false
         let result = await TextInserter.deliverToTarget(
-            isTargetReady: { true }, pasteScript: { .targetUnavailable },
+            isTargetReady: { true }, pasteMenu: { .targetUnavailable },
             pasteEvent: { fallback = true; return true }
         )
         XCTAssertEqual(result, .copiedOnly)
         XCTAssertFalse(fallback)
     }
 
-    func testNativePasteUsesScriptOnlyAfterConfirmedPreDispatchFailure() async {
-        for outcome in [PasteScriptOutcome.success, .possiblyDispatched, .targetUnavailable, .preDispatchFailed] {
+    func testKeyboardPasteOnlyFollowsConfirmedPreDispatchMenuFailure() async {
+        for outcome in [NativePasteOutcome.success, .possiblyDispatched, .targetUnavailable, .preDispatchFailed] {
             for hasPendingListEdit in [false, true] {
-                var scriptCount = 0
                 var keyboardCount = 0
                 let result = await TextInserter.deliverToTarget(
                     isTargetReady: { true },
-                    pasteScript: {
-                        await TextInserter.pasteWithScriptFallback(
-                            accessibilityOutcome: outcome,
-                            hasPendingListEdit: hasPendingListEdit
-                        ) {
-                            scriptCount += 1
-                            return .success
-                        }
+                    pasteMenu: {
+                        TextInserter.keyboardFallbackGate(accessibilityOutcome: outcome,
+                                                          hasPendingListEdit: hasPendingListEdit)
                     },
                     pasteEvent: { keyboardCount += 1; return true }
                 )
-                let shouldUseScript = outcome == .preDispatchFailed && !hasPendingListEdit
-                XCTAssertEqual(scriptCount, shouldUseScript ? 1 : 0, "Native outcome: \(outcome)")
-                XCTAssertEqual(keyboardCount, 0, "Native outcome: \(outcome)")
+                let usesKeyboard = outcome == .preDispatchFailed && !hasPendingListEdit
+                XCTAssertEqual(keyboardCount, usesKeyboard ? 1 : 0, "Menu outcome: \(outcome), list edit: \(hasPendingListEdit)")
                 let expected: PasteDeliveryOutcome = outcome == .possiblyDispatched ? .possiblyDispatched
-                    : (outcome == .success || shouldUseScript ? .success : .copiedOnly)
+                    : (outcome == .success || usesKeyboard ? .success : .copiedOnly)
                 XCTAssertEqual(result, expected)
             }
         }
@@ -85,19 +78,19 @@ final class PrivacyRegressionTests: XCTestCase {
         ))
     }
 
-    func testSameDestinationSupportsFallbackAndSuccessfulScriptDoesNotDoublePaste() async {
+    func testSameDestinationSupportsFallbackAndSuccessfulMenuPasteDoesNotDoublePaste() async {
         var pastes = 0
         let fallbackResult = await TextInserter.deliverToTarget(
-            isTargetReady: { true }, pasteScript: { .preDispatchFailed },
+            isTargetReady: { true }, pasteMenu: { .preDispatchFailed },
             pasteEvent: { pastes += 1; return true }
         )
         XCTAssertEqual(fallbackResult, .success)
         XCTAssertEqual(pastes, 1)
-        let scriptResult = await TextInserter.deliverToTarget(
-            isTargetReady: { true }, pasteScript: { .success },
+        let menuResult = await TextInserter.deliverToTarget(
+            isTargetReady: { true }, pasteMenu: { .success },
             pasteEvent: { pastes += 1; return true }
         )
-        XCTAssertEqual(scriptResult, .success)
+        XCTAssertEqual(menuResult, .success)
         XCTAssertEqual(pastes, 1)
     }
 

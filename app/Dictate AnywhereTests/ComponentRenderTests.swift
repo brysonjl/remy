@@ -158,8 +158,7 @@ final class ComponentRenderTests: XCTestCase {
             microphoneCanPrompt: false,
             accessibilityGranted: false,
             engineChoice: .parakeet,
-            speechSetupNeeded: true,
-            automationDenied: true
+            speechSetupNeeded: true
         )
         assertRenders(AttentionBanner(issues: issues, selectedID: .constant(nil)) { _ in }, width: 676)
     }

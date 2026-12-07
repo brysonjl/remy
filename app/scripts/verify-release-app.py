@@ -45,7 +45,7 @@ def verify(app, version=None, build=None, team=None):
         require('(runtime)' in details, 'Hardened runtime missing')
         entitlements = plistlib.loads(subprocess.check_output(['codesign', '-d', '--entitlements', ':-', str(app)], stderr=subprocess.DEVNULL))
         require(not entitlements.get('com.apple.security.get-task-allow'), 'Debug entitlement in distributed app')
-        require(entitlements.get('com.apple.security.automation.apple-events') is True, 'Missing automation entitlement')
+        require('com.apple.security.automation.apple-events' not in entitlements, 'Unexpected automation entitlement')
     return count
 
 

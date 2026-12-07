@@ -23,20 +23,11 @@ enum PasteDeliveryOutcome {
     case copiedOnly
 }
 
-enum PasteScriptOutcome: Equatable, Sendable {
+enum NativePasteOutcome: Equatable, Sendable {
     case success
-    case automationDenied
     case possiblyDispatched
     case targetUnavailable
     case preDispatchFailed
-
-    static func fromAppleScriptError(_ error: NSDictionary?) -> PasteScriptOutcome {
-        guard let error else { return .success }
-        if (error[NSAppleScript.errorNumber] as? Int) == Int(errAEEventNotPermitted) {
-            return .automationDenied
-        }
-        return .possiblyDispatched
-    }
 }
 
 nonisolated func pasteTargetProofMatches(
@@ -47,117 +38,6 @@ nonisolated func pasteTargetProofMatches(
     sameFocusedElement
         && expected.location == actual.location
         && expected.length == actual.length
-}
-
-/// Compiles and executes the paste script on one serial queue. The queue owns
-/// the non-Sendable NSAppleScript; no other thread reads or executes it.
-private nonisolated final class PasteScriptRunner: @unchecked Sendable {
-    private static let source = """
-        on pasteIntoProcess(targetPID)
-            tell application "System Events"
-                set targets to application processes whose unix id is targetPID
-                if (count of targets) is not 1 then return 1
-                tell item 1 of targets
-                    if not frontmost then return 1
-                    -- AX menu clicks are addressed to this process. System Events'
-                    -- keystroke command can reach a different app after a focus change.
-                    repeat with topItem in menu bar items of menu bar 1
-                        repeat with candidate in menu items of menu 1 of topItem
-                            set matchesPaste to false
-                            try
-                                if (value of attribute "AXMenuItemCmdChar" of candidate) is "V" and ¬
-                                   (value of attribute "AXMenuItemCmdModifiers" of candidate) is 0 and ¬
-                                   enabled of candidate then
-                                    set matchesPaste to true
-                                end if
-                            end try
-                            if matchesPaste then
-                                try
-                                    click candidate
-                                    return 0
-                                on error
-                                    -- Once click is attempted, an error cannot
-                                    -- prove the target did not receive Paste.
-                                    return 3
-                                end try
-                            end if
-                        end repeat
-                    end repeat
-                    return 2
-                end tell
-            end tell
-            return 1
-        end pasteIntoProcess
-        """
-
-    private let queue = DispatchQueue(label: "com.dictate-anywhere.paste-script", qos: .userInitiated)
-    private var cachedScript: NSAppleScript?
-
-    func precompile() async -> Bool {
-        await withCheckedContinuation { continuation in
-            queue.async { [self] in
-                continuation.resume(returning: compiledScript() != nil)
-            }
-        }
-    }
-
-    func paste(targetProcessIdentifier: pid_t, targetSnapshot: RemyInsertionTarget = .legacyUnchecked, payload: String = "", clipboardOwnership: RemyClipboardOwnership? = nil, authorization: RemyDeliveryAuthorization? = nil) async -> PasteScriptOutcome {
-        await withCheckedContinuation { continuation in
-            queue.async { [self] in
-                guard let script = compiledScript() else {
-                    continuation.resume(returning: .preDispatchFailed)
-                    return
-                }
-                var error: NSDictionary?
-                let event = NSAppleEventDescriptor(
-                    eventClass: AEEventClass(kASAppleScriptSuite), eventID: AEEventID(kASSubroutineEvent),
-                    targetDescriptor: nil, returnID: AEReturnID(kAutoGenerateReturnID),
-                    transactionID: AETransactionID(kAnyTransactionID)
-                )
-                event.setParam(NSAppleEventDescriptor(string: "pasteintoprocess"), forKeyword: AEKeyword(keyASSubroutineName))
-                let arguments = NSAppleEventDescriptor.list()
-                arguments.insert(NSAppleEventDescriptor(int32: targetProcessIdentifier), at: 1)
-                event.setParam(arguments, forKeyword: AEKeyword(keyDirectObject))
-                // Compilation/descriptor setup cannot consume the dispatch lease.
-                guard targetSnapshot.permitsPaste(processIdentifier: targetProcessIdentifier, payload: payload),
-                      clipboardOwnership?.matches() ?? true,
-                      authorization?.consumePaste() ?? true else {
-                    continuation.resume(returning: .targetUnavailable)
-                    return
-                }
-                let result = script.executeAppleEvent(event, error: &error)
-                if error != nil {
-                    continuation.resume(returning: PasteScriptOutcome.fromAppleScriptError(error))
-                    return
-                }
-                switch result.int32Value {
-                case 0:
-                    continuation.resume(returning: .success)
-                case 1:
-                    continuation.resume(returning: .targetUnavailable)
-                case 2:
-                    continuation.resume(returning: .preDispatchFailed)
-                default:
-                    continuation.resume(returning: .possiblyDispatched)
-                }
-            }
-        }
-    }
-
-    private func compiledScript() -> NSAppleScript? {
-        dispatchPrecondition(condition: .onQueue(queue))
-        if let cachedScript { return cachedScript }
-        let trace = PerfTrace.begin("insertion.pasteCompile")
-        var error: NSDictionary?
-        guard let script = NSAppleScript(source: Self.source),
-              script.compileAndReturnError(&error) else {
-            trace.end(outcome: "failed")
-            return nil
-        }
-        cachedScript = script
-        trace.end()
-        return script
-    }
 }
 
 /// Performs small, process-addressed Accessibility reads and Paste actions on
@@ -395,7 +275,7 @@ private nonisolated final class InsertionAccessibilityWorker: @unchecked Sendabl
         targetSnapshot: RemyInsertionTarget = .legacyUnchecked, payload: String = "",
         clipboardOwnership: RemyClipboardOwnership? = nil,
         authorization: RemyDeliveryAuthorization? = nil
-    ) async -> PasteScriptOutcome {
+    ) async -> NativePasteOutcome {
         guard let launchDate = targetApplication.launchDate else { return .preDispatchFailed }
         let target = TargetIdentity(
             processIdentifier: targetApplication.processIdentifier,
@@ -669,7 +549,6 @@ private nonisolated final class InsertionAccessibilityWorker: @unchecked Sendabl
 final class TextInserter {
     private var pendingSeparator = ""
     private var pendingSeparatorTargetBundleIdentifier: String?
-    private let pasteScriptRunner = PasteScriptRunner()
     private let accessibilityWorker = InsertionAccessibilityWorker()
     private let permissions: Permissions
     /// Synchronous sink seam for isolated clipboard tests. Production uses nil.
@@ -836,8 +715,8 @@ final class TextInserter {
         let pasteResult = await Self.deliverToTarget(
             isTargetReady: targetIsReady,
             authorization: authorization,
-            pasteScript: {
-                guard let targetApplication, let pid = resolvedTargetProcessIdentifier else { return .targetUnavailable }
+            pasteMenu: {
+                guard let targetApplication, resolvedTargetProcessIdentifier != nil else { return .targetUnavailable }
                 let nativePasteTrace = PerfTrace.begin("insertion.pasteAX")
                 let accessibilityOutcome = await self.accessibilityWorker.paste(
                     targetApplication: targetApplication,
@@ -849,8 +728,6 @@ final class TextInserter {
                 switch accessibilityOutcome {
                 case .success:
                     nativePasteTrace.end()
-                case .automationDenied:
-                    nativePasteTrace.end(outcome: "automationDenied")
                 case .possiblyDispatched:
                     nativePasteTrace.end(outcome: "possiblyDispatched")
                 case .targetUnavailable:
@@ -858,18 +735,15 @@ final class TextInserter {
                 case .preDispatchFailed:
                     nativePasteTrace.end(outcome: "preDispatchFailed")
                 }
-                return await Self.pasteWithScriptFallback(
-                    accessibilityOutcome: accessibilityOutcome,
-                    hasPendingListEdit: listEdit != nil
-                ) {
-                    await self.simulatePasteWithAppleScript(targetProcessIdentifier: pid, targetSnapshot: targetSnapshot, payload: insertionText, clipboardOwnership: dispatchClipboardOwnership, authorization: authorization)
-                }
+                return Self.keyboardFallbackGate(accessibilityOutcome: accessibilityOutcome,
+                                                 hasPendingListEdit: listEdit != nil)
             },
             pasteEvent: {
                 guard let pid = resolvedTargetProcessIdentifier else { return false }
                 usedKeyboardEvent = true
+                let keyCode = Self.currentPasteKeyCode()
                 return await targetSnapshot.performOnWorker {
-                    Self.simulatePasteWithCGEvent(targetProcessIdentifier: pid, targetSnapshot: targetSnapshot, payload: insertionText, clipboardOwnership: dispatchClipboardOwnership, authorization: authorization)
+                    Self.simulatePasteWithCGEvent(targetProcessIdentifier: pid, keyCode: keyCode, targetSnapshot: targetSnapshot, payload: insertionText, clipboardOwnership: dispatchClipboardOwnership, authorization: authorization)
                 }
             }
         )
@@ -1401,10 +1275,9 @@ final class TextInserter {
         return nil
     }
 
-    private nonisolated static func simulatePasteWithCGEvent(targetProcessIdentifier: pid_t, targetSnapshot: RemyInsertionTarget, payload: String, clipboardOwnership: RemyClipboardOwnership, authorization: RemyDeliveryAuthorization? = nil) -> Bool {
+    private nonisolated static func simulatePasteWithCGEvent(targetProcessIdentifier: pid_t, keyCode vKeyCode: CGKeyCode, targetSnapshot: RemyInsertionTarget, payload: String, clipboardOwnership: RemyClipboardOwnership, authorization: RemyDeliveryAuthorization? = nil) -> Bool {
         let trace = PerfTrace.begin("insertion.pasteEvent")
         defer { trace.end() }
-        let vKeyCode: CGKeyCode = 9
         guard let source = CGEventSource(stateID: .hidSystemState) else { return false }
 
         guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKeyCode, keyDown: true),
@@ -1426,41 +1299,49 @@ final class TextInserter {
         return true
     }
 
-    private func simulatePasteWithAppleScript(targetProcessIdentifier: pid_t, targetSnapshot: RemyInsertionTarget, payload: String, clipboardOwnership: RemyClipboardOwnership, authorization: RemyDeliveryAuthorization? = nil) async -> PasteScriptOutcome {
-        let trace = PerfTrace.begin("insertion.pasteScript")
-        defer { trace.end() }
-        let outcome = await pasteScriptRunner.paste(targetProcessIdentifier: targetProcessIdentifier, targetSnapshot: targetSnapshot, payload: payload, clipboardOwnership: clipboardOwnership, authorization: authorization)
-        switch outcome {
-        case .success:
-            permissions.recordAutomationPastePermission(denied: false)
-        case .automationDenied:
-            permissions.recordAutomationPastePermission(denied: true)
-        case .targetUnavailable, .preDispatchFailed, .possiblyDispatched:
-            break
-        }
-        return outcome
+    /// A menu Paste that failed before dispatch may fall back to a Cmd+V
+    /// keystroke, except for list edits: those need the exact range proof that
+    /// only the menu path checks, so they stay copied.
+    static func keyboardFallbackGate(accessibilityOutcome: NativePasteOutcome,
+                                     hasPendingListEdit: Bool) -> NativePasteOutcome {
+        accessibilityOutcome == .preDispatchFailed && hasPendingListEdit ? .targetUnavailable : accessibilityOutcome
     }
 
-    static func pasteWithScriptFallback(
-        accessibilityOutcome: PasteScriptOutcome,
-        hasPendingListEdit: Bool,
-        pasteScript: () async -> PasteScriptOutcome
-    ) async -> PasteScriptOutcome {
-        // Success and uncertain dispatch are final: retrying can insert twice.
-        guard accessibilityOutcome == .preDispatchFailed else { return accessibilityOutcome }
-        guard !hasPendingListEdit else { return .targetUnavailable }
-        return await pasteScript()
+    /// Command shortcuts follow the active layout: Dvorak's V is the ANSI "."
+    /// key, while "Dvorak - QWERTY Command" and non-Latin layouts use ANSI V.
+    private static func currentPasteKeyCode() -> CGKeyCode {
+        guard let source = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let property = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return ansiV }
+        let data = Unmanaged<CFData>.fromOpaque(property).takeUnretainedValue() as Data
+        return data.withUnsafeBytes { buffer -> CGKeyCode in
+            guard let layout = buffer.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return ansiV }
+            return pasteKeyCode { keyCode in
+                var deadKeys: UInt32 = 0
+                var length = 0
+                var characters = [UniChar](repeating: 0, count: 4)
+                let status = UCKeyTranslate(layout, UInt16(keyCode), UInt16(kUCKeyActionDisplay),
+                    UInt32((cmdKey >> 8) & 0xFF), UInt32(LMGetKbdType()), OptionBits(kUCKeyTranslateNoDeadKeysBit),
+                    &deadKeys, characters.count, &length, &characters)
+                return status == noErr ? String(utf16CodeUnits: characters, count: length) : nil
+            }
+        }
+    }
+    static let ansiV: CGKeyCode = 9
+    /// The key whose Command-modified character is "v", preferring ANSI V.
+    static func pasteKeyCode(translate: (CGKeyCode) -> String?) -> CGKeyCode {
+        if translate(ansiV)?.lowercased() == "v" { return ansiV }
+        return (0..<128).map(CGKeyCode.init).first { translate($0)?.lowercased() == "v" } ?? ansiV
     }
 
     /// The production dispatch sequence, injectable without sending real keystrokes.
     static func deliverToTarget(
         isTargetReady: @MainActor () -> Bool,
         authorization: RemyDeliveryAuthorization? = nil,
-        pasteScript: () async -> PasteScriptOutcome,
+        pasteMenu: () async -> NativePasteOutcome,
         pasteEvent: () async -> Bool
     ) async -> PasteDeliveryOutcome {
         guard authorization?.isEligible ?? true, isTargetReady() else { return .copiedOnly }
-        let result = await pasteScript()
+        let result = await pasteMenu()
         if result == .success { return .success }
         if result == .possiblyDispatched { return .possiblyDispatched }
         // A worker may have attempted dispatch before returning a failure.
@@ -1506,9 +1387,5 @@ final class TextInserter {
         return delivered
     }
 
-    /// Compiles the paste script ahead of first use so no dictation pays
-    /// compile cost. Called at startup regardless of the model prewarm setting.
-    func prewarmPasteScript() async -> Bool {
-        await pasteScriptRunner.precompile()
-    }
+
 }

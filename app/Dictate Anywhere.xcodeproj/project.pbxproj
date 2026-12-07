@@ -376,7 +376,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Remy Dev";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Remy uses Apple Events to paste transcribed text into other applications.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on Dictate Anywhere. Copyright (c) 2026 Hooman Askari. MIT License.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Remy needs microphone access to transcribe your speech in real-time.";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -418,7 +417,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Remy;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Remy uses Apple Events to paste transcribed text into other applications.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on Dictate Anywhere. Copyright (c) 2026 Hooman Askari. MIT License.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Remy needs microphone access to transcribe your speech in real-time.";
 				LD_RUNPATH_SEARCH_PATHS = (
