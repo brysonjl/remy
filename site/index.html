@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remy: free, private dictation for the Mac</title>
+<meta name="description" content="Talk instead of type. Remy serves clean, ready-to-send text wherever your cursor is. Free, open-source dictation for the Mac. Your voice never leaves your computer.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Remy: free, private dictation for the Mac">
+<meta property="og:description" content="Talk instead of type. Remy serves clean, ready-to-send text wherever your cursor is.">
+<meta property="og:image" content="https://brysonjl.github.io/remy/apple-touch-icon.png">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  /* Remy's service-station palette (app/Dictate Anywhere/DesignSystem/DesignTokens.swift). */
+  :root {
+    --bg: #F3F1E9; --card: #FFFDF7; --inset: #EAEDE6;
+    --ink: #142D3B; --muted: #526571;
+    --accent: #08777B; --on-accent: #FFFFFF; --accent-soft: #DCEFEB;
+    --border: #CDD9D5; --border-soft: #E0E7DF;
+    --warm: #AD563B;
+    /* The floating recorder is always dark (OverlayPalette). */
+    --pill: #102838; --pill-text: #F5F2E9; --pill-muted: #B1C7CF; --pill-accent: #75E5D3; --pill-warm: #F1B184;
+    --display: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+    --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101E2A; --card: #1A2D3B; --inset: #142532;
+      --ink: #F5F2E9; --muted: #AFBFC8;
+      --accent: #61DCCF; --on-accent: #102A35; --accent-soft: #153F46;
+      --border: #35505F; --border-soft: #263F4D;
+      --warm: #F1B184;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 var(--ui); -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
+  .overline {
+    font: 600 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  }
+  h1, h2, h3 { font-family: var(--display); line-height: 1.12; margin: 0; }
+  h2 {
+    font-size: 30px; font-weight: 700; display: flex; align-items: center; gap: 12px;
+  }
+  /* The teal bar the app puts beside each page title. */
+  h2::before { content: ""; width: 4px; height: .9em; border-radius: 2px; background: var(--accent); }
+  section { padding: 72px 0; }
+  .lede { color: var(--muted); font-size: 18px; max-width: 58ch; margin: 12px 0 0; }
+
+  /* Header */
+  header { padding: 22px 0; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+  .brand img { width: 40px; height: 40px; }
+  .brand b { font: 700 21px/1 var(--display); display: block; }
+  .brand small { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
+  nav a { color: var(--ink); text-decoration: none; }
+  nav a:hover { color: var(--accent); }
+
+  /* Hero */
+  .hero { padding: 40px 0 8px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 32px; }
+  .hero h1 { font-size: clamp(44px, 7vw, 72px); font-weight: 800; letter-spacing: -.02em; margin: 18px 0 0; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .beta {
+    display: inline-block; margin-left: 10px; padding: 3px 8px; border-radius: 999px;
+    border: 1px solid currentColor; color: var(--warm); letter-spacing: .12em;
+  }
+  .actions { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+  .download {
+    display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 14px;
+    background: var(--accent); color: var(--on-accent); text-decoration: none;
+    font: 700 18px/1 var(--display);
+    box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 8px 22px -10px var(--accent);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .download:hover { transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 12px 26px -10px var(--accent); }
+  .download svg { width: 18px; height: 18px; }
+  .meta { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .meta a { white-space: nowrap; }
+  .after-download { margin: 14px 0 0; font-size: 14px; color: var(--muted); min-height: 1.5em; }
+  .after-download[hidden] { display: block; visibility: hidden; }
+  .waiter { justify-self: center; position: relative; width: min(100%, 340px); }
+  .waiter img { width: 100%; height: auto; display: block; transform-origin: 50% 90%; animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(-1deg); } }
+
+  /* Demo */
+  .tabs { display: inline-flex; padding: 3px; gap: 2px; margin-top: 28px; background: var(--inset); border: 1px solid var(--border-soft); border-radius: 11px; }
+  .tabs button {
+    font: 500 14px/1 var(--ui); color: var(--muted); background: none; border: 0; border-radius: 8px;
+    padding: 9px 14px; cursor: pointer;
+  }
+  .tabs button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .tabs button span { color: var(--muted); font-weight: 400; }
+  .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 22px; align-items: start; }
+  .pill {
+    display: flex; flex-direction: column; min-height: 196px;
+    background: var(--pill); color: var(--pill-text); border-radius: 16px; padding: 16px 20px 12px;
+    box-shadow: 0 18px 40px -22px rgba(4, 18, 28, .8), 0 0 0 1px rgba(117, 229, 211, .12);
+  }
+  .pill-head { display: flex; align-items: center; gap: 8px; font: 600 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--pill-muted); }
+  .pill-head svg { width: 16px; height: 16px; color: var(--pill-accent); }
+  .rec { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--pill-warm); opacity: 0; transition: opacity .2s; }
+  .pill[data-state="listening"] .rec { opacity: 1; animation: blink 1.2s step-end infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .said { flex: 1; margin: 12px 0 6px; font-size: 17px; line-height: 1.5; }
+  .said .cut { transition: opacity .35s ease, color .2s; }
+  .said .cut.struck { color: var(--pill-warm); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .said .cut.gone { opacity: 0; }
+  .wave { display: block; width: 100%; height: 14px; color: var(--pill-accent); }
+  .wave path { vector-effect: non-scaling-stroke; transform-origin: 50% 50%; transform: scaleY(.08); transition: transform .3s; }
+  .pill[data-state="listening"] .wave path { animation: wave .9s ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+  .pill-note { margin: 12px 2px 0; font-size: 14px; color: var(--muted); }
+
+  .dest { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; min-height: 196px; }
+  .dest-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid var(--border-soft); font-size: 13px; color: var(--muted); }
+  .dest-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+  .dest-bar span { margin-left: 8px; }
+  .dest-body { padding: 16px 18px 20px; font-size: 16px; }
+  .dest-body .to { color: var(--muted); font-size: 14px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+  .dest[data-kind="chat"] .dest-body { display: flex; justify-content: flex-end; align-items: center; }
+  .bubble { max-width: 85%; padding: 9px 14px; border-radius: 18px 18px 4px 18px; background: var(--accent); color: var(--on-accent); }
+  .dest[data-kind="terminal"] .dest-body { font: 14px/1.6 var(--mono); }
+  .dest[data-kind="terminal"] .dest-body::before { content: "› "; color: var(--accent); }
+  .served { opacity: 0; transition: opacity .4s ease; }
+  .served.in { opacity: 1; }
+  .caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: -3px; background: var(--accent); animation: blink 1s step-end infinite; }
+
+  /* Privacy rows, styled like the app's settings cards */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-top: 28px; }
+  .row { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 18px 22px; }
+  .row + .row { border-top: 1px solid var(--border-soft); }
+  .row .overline { padding-top: 5px; color: var(--accent); }
+  .row b { font-weight: 600; }
+  .row p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* Install */
+  .install { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+  ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  ol.steps li { counter-increment: step; position: relative; padding: 0 0 22px 52px; }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 0; top: -2px; width: 34px; height: 34px; border-radius: 11px;
+    display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 16px/1 var(--display);
+  }
+  ol.steps li:not(:last-child)::after { content: ""; position: absolute; left: 16.5px; top: 38px; bottom: 6px; width: 1px; background: var(--border); }
+  ol.steps b { font-weight: 600; }
+  ol.steps p { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+  .ui { font-weight: 600; color: var(--ink); }
+  aside .card { margin-top: 0; padding: 18px 22px; }
+  aside .card + .card { margin-top: 16px; }
+  aside h3 { font-size: 17px; margin: 8px 0 6px; }
+  aside p { margin: 0; color: var(--muted); font-size: 15px; }
+  aside p + p { margin-top: 8px; }
+
+  /* Docs */
+  .docs { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .docs a { display: flex; gap: 14px; align-items: baseline; padding: 15px 2px; border-bottom: 1px solid var(--border); color: var(--ink); text-decoration: none; }
+  .docs a:hover b { color: var(--accent); }
+  .docs b { font-weight: 600; white-space: nowrap; }
+  .docs span { color: var(--muted); font-size: 15px; }
+  .docs a::after { content: "→"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+  .docs a:hover::after { transform: translateX(3px); color: var(--accent); }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 24px; }
+  footer .sign { font: 600 15px/1 var(--display); color: var(--ink); }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .stage, .install, .docs { grid-template-columns: 1fr; }
+    .waiter { width: 220px; grid-row: 1; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    nav { gap: 16px; }
+    section { padding: 52px 0; }
+  }
+  @media (max-width: 520px) {
+    nav a:not(:last-child) { display: none; }
+    .tabs button span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="assets/remy-icon.png" alt="" width="40" height="40">
+      <span><b>Remy</b><small>At your word.</small></span>
+    </a>
+    <nav>
+      <a href="#install">Install</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/brysonjl/remy">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="overline">Dictation for the Mac</span><span class="overline beta">Early beta</span>
+        <h1>Talk instead<br>of <em>type.</em></h1>
+        <p class="lede">Hold a shortcut, say what you mean, let go. Remy transcribes on your Mac, tidies up what you said and serves it wherever your cursor is. Free and open source. No account, no subscription, no audio in the cloud.</p>
+        <div class="actions">
+          <a class="download" id="download" href="https://github.com/brysonjl/remy/releases">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>
+            Download for Mac
+          </a>
+          <div class="meta">
+            <span id="version">Latest release</span> · Apple silicon · macOS 14+<br>
+            <a id="notes" href="https://github.com/brysonjl/remy/releases">Release notes</a> · <a href="https://github.com/brysonjl/remy/releases">All releases</a>
+          </div>
+        </div>
+        <p class="after-download" id="after-download" hidden>Order's in. Open <span class="ui" id="dmg-name">the DMG</span> from Downloads and drag Remy to Applications.</p>
+      </div>
+      <div class="waiter">
+        <img src="assets/remy-waiter.webp" alt="Remy, a robot waiter carrying a speech bubble on a tray" width="720" height="864">
+      </div>
+    </div>
+  </div>
+
+  <section id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <h2 id="demo-title">Say it however it comes out.</h2>
+      <p class="lede">Remy drops the ums, the repeats and the words you take back, then matches the tone of the app you're in. It edits, it doesn't rewrite.</p>
+
+      <div class="tabs" role="group" aria-label="Choose an example">
+        <button type="button" data-order="0" aria-pressed="true">Email <span>· Formal</span></button>
+        <button type="button" data-order="1" aria-pressed="false">Chat <span>· Very casual</span></button>
+        <button type="button" data-order="2" aria-pressed="false">Coding agent <span>· Neutral</span></button>
+      </div>
+
+      <div class="stage">
+        <div>
+          <div class="pill" id="pill" data-state="listening" aria-hidden="true">
+            <div class="pill-head">
+              <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="4" width="12" height="9" rx="4"/><circle cx="6" cy="8.5" r="1.2" fill="#102838"/><circle cx="10" cy="8.5" r="1.2" fill="#102838"/><rect x="7" y="1" width="2" height="3" rx="1"/></svg>
+              <span id="pill-label">Listening</span>
+              <i class="rec"></i>
+            </div>
+            <p class="said" id="said"></p>
+            <svg class="wave" viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M0 7 Q 12 1 25 7 T 50 7 T 75 7 T 100 7 T 125 7 T 150 7 T 175 7 T 200 7 T 225 7 T 250 7 T 275 7 T 300 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <p class="pill-note">What you said, in Remy's floating recorder.</p>
+        </div>
+        <div>
+          <div class="dest" id="dest" data-kind="email">
+            <div class="dest-bar"><i></i><i></i><i></i><span id="dest-title">New Message</span></div>
+            <div class="dest-body" id="dest-body"></div>
+          </div>
+          <p class="pill-note">What Remy typed, right where your cursor was.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <h2 id="privacy-title">What stays on your Mac</h2>
+      <div class="card">
+        <div class="row"><span class="overline">Your voice</span><div><b>Never leaves your computer.</b><p>Speech recognition runs on your Mac with NVIDIA's Parakeet v2 or Apple's on-device recognition. It works offline.</p></div></div>
+        <div class="row"><span class="overline">Cleanup</span><div><b>Local unless you choose otherwise.</b><p>Use the built-in S1-mini model, Apple Intelligence or Ollama. Prefer a cloud model? Bring your own key. Only text is sent, and only once you set it up.</p></div></div>
+        <div class="row"><span class="overline">History</span><div><b>Saved on your Mac, or not at all.</b><p>A searchable history keeps the cleaned text next to the raw transcript. Turn it off, or set how long it's kept.</p></div></div>
+      </div>
+      <p class="pill-note">The details: <a href="https://github.com/brysonjl/remy/blob/main/docs/privacy.md">privacy and data lifecycle</a>.</p>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">Install</h2>
+      <div class="install">
+        <ol class="steps">
+          <li><b>Download and drag.</b><p>Open the DMG and drag Remy to Applications.</p></li>
+          <li><b>Allow Microphone and Accessibility.</b><p>Remy asks on first launch. Accessibility is what lets it type into other apps.</p></li>
+          <li><b>Get the speech model.</b><p>In <span class="ui">Speech Model</span>, choose <span class="ui">FluidAudio</span> with <span class="ui">Parakeet v2</span> and click <span class="ui">Download Model</span>. It's a one-time download of about 465 MB.</p></li>
+          <li><b>Pick a shortcut.</b><p>In <span class="ui">Shortcuts</span>, choose a key and either <span class="ui">Hold to Record</span> or <span class="ui">Tap to Toggle</span>.</p></li>
+          <li><b>Try it.</b><p>Click into any text field, hold your shortcut, say a sentence and let go.</p></li>
+        </ol>
+        <aside>
+          <div class="card">
+            <span class="overline">Requirements</span>
+            <h3>Apple silicon, macOS 14 or later</h3>
+            <p>Any M1 Mac or newer. Cloud cleanup is optional and uses your own API key, kept in your Keychain.</p>
+          </div>
+          <div class="card">
+            <span class="overline">Updates</span>
+            <h3>Turn on updates once</h3>
+            <p>From 0.3.0, switch on <span class="ui">Settings → General → Updates</span> and Remy offers new versions in place. It always asks first.</p>
+            <p>On 0.2.1 or earlier? Download the DMG above and replace the app.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs" aria-labelledby="docs-title">
+    <div class="wrap">
+      <h2 id="docs-title">Docs</h2>
+      <ul class="docs">
+        <li><a href="https://github.com/brysonjl/remy#readme"><b>Guide</b><span>Every feature, with screenshots</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/blob/main/CHANGELOG.md"><b>Changelog</b><span>What changed in each release</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/blob/main/docs/privacy.md"><b>Privacy</b><span>What's stored, where, and for how long</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/blob/main/docs/cleanup-policy.md"><b>Cleanup policy</b><span>What cleanup will and won't change</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/blob/main/docs/architecture.md"><b>Architecture</b><span>How a dictation moves through the app</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy#build-from-source"><b>Build from source</b><span>Compile, test and sign your own copy</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/tree/main/windows#readme"><b>Windows preview</b><span>An early x64 build of Remy</span></a></li>
+        <li><a href="https://github.com/brysonjl/remy/issues"><b>Report a problem</b><span>Bugs and ideas welcome</span></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="sign">Remy · At your word.</span>
+    <span>Free and open source under the <a href="https://github.com/brysonjl/remy/blob/main/LICENSE">MIT license</a>. <a href="https://github.com/brysonjl/remy/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>.</span>
+  </div>
+</footer>
+
+<script src="assets/latest.js"></script>
+<script>
+  // Point the download button at the release the update feed is serving.
+  remyLatest('appcast.xml').then((latest) => {
+    if (!latest) return;
+    const when = latest.date ? ' · ' + latest.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+    document.getElementById('download').href = latest.dmg;
+    document.getElementById('version').textContent = `Version ${latest.version}${when}`;
+    document.getElementById('notes').href = latest.notes;
+    document.getElementById('dmg-name').textContent = latest.dmg.split('/').pop();
+  });
+  document.getElementById('download').addEventListener('click', () => {
+    document.getElementById('after-download').hidden = false;
+  });
+
+  // The demo. In `said`, a word starting with "~" is one cleanup removes.
+  const orders = [
+    {
+      kind: 'email', title: 'New Message', to: 'To: Dana', style: 'Formal',
+      said: 'hi dana ~um so I wanted to let you know the ~the report is going to be late ~uh it\'ll be ready ~thursday ~no ~wait friday morning',
+      served: 'Hi Dana, I wanted to let you know the report is going to be late. It\'ll be ready Friday morning.',
+    },
+    {
+      kind: 'chat', title: 'Messages', style: 'Very casual',
+      said: 'yeah ~um that works for me see you at ~like ~seven ~uh seven thirty',
+      served: 'yeah that works for me, see you at 7:30',
+    },
+    {
+      kind: 'terminal', title: 'Terminal', style: 'Neutral',
+      said: '~okay ~so ~um run the tests again and if anything ~if anything fails show me the ~the first error',
+      served: 'Run the tests again, and if anything fails, show me the first error.',
+    },
+  ];
+
+  const pill = document.getElementById('pill');
+  const pillLabel = document.getElementById('pill-label');
+  const said = document.getElementById('said');
+  const dest = document.getElementById('dest');
+  const destTitle = document.getElementById('dest-title');
+  const destBody = document.getElementById('dest-body');
+  const tabs = [...document.querySelectorAll('.tabs button')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let run = 0, current = 0, visible = false, waiting = null;
+
+  const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  function setStage(order) {
+    dest.dataset.kind = order.kind;
+    destTitle.textContent = order.title;
+    destBody.innerHTML = '';
+    if (order.to) {
+      const to = document.createElement('div');
+      to.className = 'to';
+      to.textContent = order.to;
+      destBody.append(to);
+    }
+    const text = document.createElement(order.kind === 'chat' ? 'span' : 'div');
+    text.className = order.kind === 'chat' ? 'served bubble' : 'served';
+    text.textContent = order.served;
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    destBody.append(caret, text);
+    return { text, caret };
+  }
+
+  function words(order) {
+    return order.said.split(' ').map((raw) => {
+      const span = document.createElement('span');
+      if (raw.startsWith('~')) span.className = 'cut';
+      span.textContent = raw.replace(/^~/, '') + ' ';
+      return span;
+    });
+  }
+
+  async function play(index) {
+    const id = ++run;
+    current = index;
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)));
+    const order = orders[index];
+    const { text, caret } = setStage(order);
+    const spoken = words(order);
+    said.replaceChildren();
+    const cuts = spoken.filter((w) => w.classList.contains('cut'));
+
+    if (still) {
+      said.append(...spoken);
+      cuts.forEach((w) => w.classList.add('struck'));
+      pill.dataset.state = 'served';
+      pillLabel.textContent = `Served · ${order.style}`;
+      caret.remove();
+      text.classList.add('in');
+      return;
+    }
+
+    pill.dataset.state = 'listening';
+    pillLabel.textContent = 'Listening';
+    for (const word of spoken) {
+      said.append(word);
+      await sleep(word.classList.contains('cut') ? 210 : 150);
+      if (id !== run) return;
+    }
+    await sleep(500);
+    if (id !== run) return;
+
+    pill.dataset.state = 'cleaning';
+    pillLabel.textContent = 'Cleaning up';
+    for (const word of cuts) {
+      word.classList.add('struck');
+      await sleep(170);
+      if (id !== run) return;
+    }
+    await sleep(650);
+    if (id !== run) return;
+    cuts.forEach((w) => w.classList.add('gone'));
+    await sleep(400);
+    if (id !== run) return;
+    cuts.forEach((w) => w.remove());
+
+    pill.dataset.state = 'served';
+    pillLabel.textContent = `Served · ${order.style}`;
+    caret.remove();
+    text.classList.add('in');
+    await sleep(4200);
+    if (id !== run) return;
+    if (visible) play((index + 1) % orders.length);
+    else waiting = (index + 1) % orders.length;
+  }
+
+  tabs.forEach((tab, i) => tab.addEventListener('click', () => play(i)));
+
+  // Only cook while someone is watching.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && waiting !== null) { const next = waiting; waiting = null; play(next); }
+  }, { threshold: 0.3 }).observe(pill);
+
+  waiting = still ? null : 0;
+  if (still) play(0);
+</script>
+</body>
+</html>

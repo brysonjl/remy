@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/brysonjl/remy/releases"><strong>Download for Mac</strong></a> ·
+  <a href="https://brysonjl.github.io/remy/"><strong>Download for Mac</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
   <a href="#build-from-source">Build from source</a> ·
@@ -114,8 +114,9 @@ pick it up again. Long dictations are supported.
 
 ## Quick start
 
-1. **Download** the latest `Remy-<version>-arm64.dmg` from
-   [Releases](https://github.com/brysonjl/remy/releases), open it and drag
+1. **Download** the latest DMG from
+   [brysonjl.github.io/remy](https://brysonjl.github.io/remy/) (or any version
+   from [Releases](https://github.com/brysonjl/remy/releases)), open it and drag
    **Remy** to **Applications**.
 2. **Open Remy** and allow **Microphone** and **Accessibility** access when asked.
    Accessibility is what lets Remy type into other apps.

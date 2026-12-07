@@ -143,8 +143,12 @@ the inventory's unresolved transitive items are not legal clearance.
 Publish only after these checks and owner release decisions are complete. Link the
 exact source commit/tag and prerelease notes, attach the verified DMG and checksum,
 and verify downloaded bytes match `SHA256SUMS`. Never expose an upstream appcast.
-GitHub's `releases/latest` link skips prereleases, so link to the releases page
-while only prereleases exist.
+GitHub's `releases/latest` link skips prereleases, so don't link to it. Link to the
+download site instead: `https://brysonjl.github.io/remy/` (or `/download/` for the
+DMG itself). The site reads the version from the published `appcast.xml`, so
+publishing the appcast is what moves it to the new release; a release without
+an appcast leaves the site on the previous one. Its source and publishing steps
+are in [`site/`](../site/README.md).
 The script does not commit, tag, upload or publish.
 
 Per [AGENTS.md](AGENTS.md), a DMG must be notarized, stapled and validated before
