@@ -1,11 +1,16 @@
 # Ordinary foundation validation
 
-The root workflow runs on push, pull request and manual dispatch with read-only
-repository permissions, a commit-pinned checkout action and no persisted checkout
+The root workflow runs on pull requests, pushes to main and manual dispatch with
+read-only repository permissions, a commit-pinned checkout action and no persisted checkout
 credential. It does not sign, launch the interactive app, access user credentials,
 install speech/cleanup models, upload artifacts, create releases or publish.
 The Xcode test action does run the unsigned XCTest host with production startup
 suppressed. No deployment/signing secrets are configured or referenced.
+
+Source checks always run. `ci_scope.py` picks the platform jobs from the changed
+files: documentation-only changes skip both, Windows-only changes skip Xcode,
+other changes skip Windows, and workflow edits, manual runs or an unknown base
+run everything. Bundled notices and provenance files are not documentation.
 
 The always-on `source-checks` job runs package-pin/hygiene checks, publication
 scanner regression tests, shell syntax and stubbed notarization failure tests on

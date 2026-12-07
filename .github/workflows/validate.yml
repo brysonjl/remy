@@ -1,7 +1,11 @@
 name: Remy foundation validation
 
+# Pull requests are checked once (not again by the branch push); main is
+# checked after each merge. Platform jobs run only for changes that need them;
+# workflow_dispatch runs everything.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -17,11 +21,20 @@ jobs:
     name: Source pins, hygiene and release gates (no Xcode)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      mac: ${{ steps.scope.outputs.mac }}
+      windows: ${{ steps.scope.outputs.windows }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Choose platform jobs from the changed files
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: python3 validation/foundation-checks/ci_scope.py "$EVENT" "$BEFORE" | tee -a "$GITHUB_OUTPUT"
       - run: python3 validation/foundation-checks/check.py
       - name: Verify retained third-party notice inventory
         run: python3 validation/check-third-party-notices.py
@@ -48,6 +61,8 @@ jobs:
 
   windows:
     name: Windows preview build and tests
+    needs: source-checks
+    if: needs.source-checks.outputs.windows == 'true'
     runs-on: windows-2025
     timeout-minutes: 20
     defaults:
@@ -69,6 +84,8 @@ jobs:
 
   full-xcode:
     name: Full Xcode validation (27.1 on preview arm64 image)
+    needs: source-checks
+    if: needs.source-checks.outputs.mac == 'true'
     # Official image inventory lists exact 27A9275 + SDK 27.0; preflight still
     # fails closed if preview contents change. No hosted pass is inferred.
     runs-on: xcode-27
