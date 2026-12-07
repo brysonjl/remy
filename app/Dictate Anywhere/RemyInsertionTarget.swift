@@ -7,6 +7,10 @@ import os
 nonisolated final class RemyInsertionTarget: @unchecked Sendable {
     static let legacyUnchecked = RemyInsertionTarget(terminal: false, check: { _ in true })
     static let unavailable = RemyInsertionTarget(terminal: false, check: { _ in false })
+    /// Refused only because the text surface did not look editable; the known-terminal
+    /// policy would accept it, so the user can teach Remy to paste into this app.
+    static let refusedLearnable = RemyInsertionTarget(terminal: false, check: { _ in false }, learnable: true)
+    let learnable: Bool
     private let restoration: (@MainActor @Sendable (RemyDeliveryAuthorization) async -> Bool)?
     private let terminal: Bool
     private let check: @Sendable (pid_t?) -> Bool
@@ -28,8 +32,8 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
 
     /// Internal fake seam: no AX access, clipboard or system events required.
     init(terminal: Bool, check: @escaping @Sendable (pid_t?) -> Bool,
-         restoration: (@MainActor @Sendable (RemyDeliveryAuthorization) async -> Bool)? = nil) {
-        self.terminal = terminal; self.check = check; self.restoration = restoration
+         restoration: (@MainActor @Sendable (RemyDeliveryAuthorization) async -> Bool)? = nil, learnable: Bool = false) {
+        self.terminal = terminal; self.check = check; self.restoration = restoration; self.learnable = learnable
     }
     @MainActor
     func restoreFocus(authorization: RemyDeliveryAuthorization) async -> Bool {
@@ -60,8 +64,11 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
               belongs(window, to: processIdentifier, deadline: deadline), belongs(field, to: processIdentifier, deadline: deadline)
         else { trace("captureRejected"); return .unavailable }
         let terminal = treatsAsTerminal(running.bundleIdentifier) || labelsDescribeTerminal(field, deadline: deadline)
-        guard editable(field, window: window, terminal: terminal, deadline: deadline),
-              finalIdentityMatches(pid: processIdentifier, launchDate: launchDate, app: app,
+        guard editable(field, window: window, terminal: terminal, deadline: deadline) else {
+            trace("captureRejected")
+            return !terminal && editable(field, window: window, terminal: true, deadline: deadline) ? .refusedLearnable : .unavailable
+        }
+        guard finalIdentityMatches(pid: processIdentifier, launchDate: launchDate, app: app,
                   window: window, field: field, deadline: deadline) else { trace("captureRejected"); return .unavailable }
         trace("captureSuccess")
         let proof = Proof(pid: processIdentifier, launchDate: launchDate, app: app, window: window, field: field, terminal: terminal)

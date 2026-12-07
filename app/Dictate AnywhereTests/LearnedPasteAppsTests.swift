@@ -6,9 +6,9 @@ final class LearnedPasteAppsTests: XCTestCase {
     private let start = Date(timeIntervalSinceReferenceDate: 1_000)
 
     private func pending(_ result: TextInsertionResult = .copiedOnly, pasteClaimed: Bool = false,
-                         allowsPaste: Bool = true, bundle: String? = "com.example.editor",
+                         learnableTarget: Bool = true, bundle: String? = "com.example.editor",
                          treatedAsTerminal: Bool = false, declined: [String] = []) -> LearnedPasteApps.PendingOffer? {
-        LearnedPasteApps.pendingOffer(result: result, pasteClaimed: pasteClaimed, allowsPaste: allowsPaste,
+        LearnedPasteApps.pendingOffer(result: result, pasteClaimed: pasteClaimed, learnableTarget: learnableTarget,
             bundleIdentifier: bundle, treatedAsTerminal: treatedAsTerminal, declined: declined, at: start)
     }
 
@@ -17,7 +17,7 @@ final class LearnedPasteAppsTests: XCTestCase {
         XCTAssertNil(pending(pasteClaimed: true), "uncertain: a claimed paste may already have landed")
         XCTAssertNil(pending(.success))
         XCTAssertNil(pending(.failed))
-        XCTAssertNil(pending(allowsPaste: false))
+        XCTAssertNil(pending(learnableTarget: false), "refusals the allow list can't fix")
         XCTAssertNil(pending(bundle: nil))
     }
 
@@ -47,6 +47,9 @@ final class LearnedPasteAppsTests: XCTestCase {
         XCTAssertFalse(RemyInsertionTarget.treatsAsTerminal(app, defaults: defaults))
         XCTAssertFalse(RemyInsertionTarget.supports(facts, terminal: RemyInsertionTarget.treatsAsTerminal(app, defaults: defaults)))
         XCTAssertTrue(RemyInsertionTarget.treatsAsTerminal("com.apple.Terminal", defaults: defaults))
+        XCTAssertTrue(RemyInsertionTarget.refusedLearnable.learnable)
+        XCTAssertFalse(RemyInsertionTarget.unavailable.learnable)
+        XCTAssertFalse(RemyInsertionTarget.refusedLearnable.permitsPaste(processIdentifier: 1, payload: "x"))
 
         defaults.set([app], forKey: LearnedPasteApps.allowedKey)
         let terminal = RemyInsertionTarget.treatsAsTerminal(app, defaults: defaults)

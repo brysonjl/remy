@@ -30,13 +30,14 @@ nonisolated enum LearnedPasteApps {
         let copiedAt: Date
     }
 
-    /// Only a genuinely copied-only result for a paste-eligible destination
-    /// arms an offer. A claimed paste may already have landed, and apps already
-    /// allowed, known terminals and declined apps are never asked about.
-    static func pendingOffer(result: TextInsertionResult, pasteClaimed: Bool, allowsPaste: Bool,
+    /// Only a genuinely copied-only result whose target was refused for a reason
+    /// the allow list can fix arms an offer. A claimed paste may already have
+    /// landed, and apps already allowed, known terminals and declined apps are
+    /// never asked about.
+    static func pendingOffer(result: TextInsertionResult, pasteClaimed: Bool, learnableTarget: Bool,
                              bundleIdentifier: String?, treatedAsTerminal: Bool,
                              declined: [String], at now: Date) -> PendingOffer? {
-        guard case .copiedOnly = result, !pasteClaimed, allowsPaste, let bundleIdentifier,
+        guard case .copiedOnly = result, !pasteClaimed, learnableTarget, let bundleIdentifier,
               !treatedAsTerminal, !declined.contains(bundleIdentifier) else { return nil }
         return PendingOffer(bundleIdentifier: bundleIdentifier, copiedAt: now)
     }

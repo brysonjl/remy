@@ -2561,7 +2561,7 @@ final class AppState {
             let bundle = destination.processIdentifier.flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
             learnedPasteOffer.arm(permissions.accessibilityGranted ? LearnedPasteApps.pendingOffer(
                 result: result, pasteClaimed: permit.authorization.snapshot.pasteClaimed,
-                allowsPaste: destination.allowsPaste, bundleIdentifier: bundle,
+                learnableTarget: destination.target.learnable, bundleIdentifier: bundle,
                 treatedAsTerminal: RemyInsertionTarget.treatsAsTerminal(bundle),
                 declined: settings.declinedLearnedPasteApps, at: Date()) : nil)
         }
