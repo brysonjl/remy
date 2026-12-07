@@ -253,6 +253,9 @@ final class AppState {
     private var cleanupRuntimeReleaseInProgress = false
     private var cleanupRuntimeReleaseWaiters: [CheckedContinuation<Void, Never>] = []
     private var preparedCleanupKey: CleanupPreparationKey?
+    /// Counts successful preparations so a waiting caller can tell whether the
+    /// current choice became ready while it waited.
+    private var cleanupPreparationsCompleted = 0
     var isPreparingCleanupEngine = false
     private var cleanupPreparationFailure: (key: CleanupPreparationKey, message: String)?
     private let cleanupModelPreparation: ((TranscriptPostProcessingMode) async -> Bool)?
@@ -998,6 +1001,7 @@ final class AppState {
               cleanupConfigurationMatches(key, cleanupPreparationKey) else { return }
         if ready {
             preparedCleanupKey = key
+            cleanupPreparationsCompleted += 1
             cleanupPreparationFailure = nil
         } else {
             cleanupPreparationFailure = (key, "Could not prepare \(key.mode.displayName). Check its setup and try again.")
@@ -1031,6 +1035,7 @@ final class AppState {
         guard !AppDelegate.isRunningTests || cleanupModelPreparation != nil else { return }
         guard !Task.isCancelled, !isShuttingDown, !isCancelling else { return }
         let previouslyPreparedKey = preparedCleanupKey ?? cleanupPreparation?.key
+        let completedAtStart = cleanupPreparationsCompleted
         let requestedMode = cleanupPreparationKey.mode
         while let inFlight = cleanupPreparation {
             if inFlight.key.mode != requestedMode { inFlight.task.cancel() }
@@ -1057,6 +1062,9 @@ final class AppState {
             guard !Task.isCancelled, !isShuttingDown, !isCancelling else { return }
             if cleanupConfigurationMatches(inFlight.key, cleanupPreparationKey) || isCleanupEnginePrepared { return }
         }
+        // Another caller may have prepared the current choice and finished
+        // while this one released the old runtime. Don't load it twice.
+        if cleanupPreparationsCompleted != completedAtStart, isCleanupEnginePrepared { return }
         var key = cleanupPreparationKey
         if force, settings.transcriptPostProcessingMode == .fluidAudioVocabulary,
            settings.engineChoice == .parakeet, !parakeetEngine.isReady {
