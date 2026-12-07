@@ -57,13 +57,15 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
         _ = AXUIElementSetMessagingTimeout(app, 0.025)
         guard let window = element(kAXFocusedWindowAttribute, from: app, deadline: deadline),
               let field = element(kAXFocusedUIElementAttribute, from: app, deadline: deadline),
-              belongs(window, to: processIdentifier, deadline: deadline), belongs(field, to: processIdentifier, deadline: deadline),
-              editable(field, window: window, terminal: isTerminal(running.bundleIdentifier), deadline: deadline),
+              belongs(window, to: processIdentifier, deadline: deadline), belongs(field, to: processIdentifier, deadline: deadline)
+        else { trace("captureRejected"); return .unavailable }
+        let terminal = isTerminal(running.bundleIdentifier) || labelsDescribeTerminal(field, deadline: deadline)
+        guard editable(field, window: window, terminal: terminal, deadline: deadline),
               finalIdentityMatches(pid: processIdentifier, launchDate: launchDate, app: app,
                   window: window, field: field, deadline: deadline) else { trace("captureRejected"); return .unavailable }
         trace("captureSuccess")
-        let proof = Proof(pid: processIdentifier, launchDate: launchDate, app: app, window: window, field: field, terminal: isTerminal(running.bundleIdentifier))
-        return RemyInsertionTarget(terminal: isTerminal(running.bundleIdentifier), check: {
+        let proof = Proof(pid: processIdentifier, launchDate: launchDate, app: app, window: window, field: field, terminal: terminal)
+        return RemyInsertionTarget(terminal: terminal, check: {
             proof.matches($0)
         }, restoration: { authorization in
             await proof.restore(authorization)
@@ -214,8 +216,27 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
         facts.role == "AXSecureTextField" || facts.subrole == "AXSecureTextField"
             || facts.readOnly == true || facts.protected == true || facts.enabled == false
     }
-    private static func isTerminal(_ bundle: String?) -> Bool {
-        ["com.mitchellh.ghostty", "com.apple.Terminal", "com.googlecode.iterm2"].contains(bundle ?? "")
+    static func isTerminal(_ bundle: String?) -> Bool {
+        DictationContextClassifier.isTerminalApplication(bundleIdentifier: bundle)
+    }
+    /// Unlisted terminals usually name their text surface (Terminal: "shell",
+    /// Ghostty: "Terminal content area"). Only these labels are read, never field text.
+    private static func labelsDescribeTerminal(_ field: AXUIElement, deadline: ContinuousClock.Instant) -> Bool {
+        let labels = [kAXDescriptionAttribute, kAXHelpAttribute, kAXIdentifierAttribute].map { key -> String? in
+            guard ContinuousClock.now < deadline else { return nil }
+            var value: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(field, key as CFString, &value) == .success else { return nil }
+            return value as? String
+        }
+        guard describesTerminal(labels) else { return false }
+        trace("terminalLabel")
+        return true
+    }
+    static func describesTerminal(_ labels: [String?]) -> Bool {
+        labels.contains { label in
+            let words = (label ?? "").lowercased().split { !$0.isLetter }
+            return words.contains("terminal") || words.contains("shell")
+        }
     }
 
     // Web editors can have many structural AX ancestors between their focused

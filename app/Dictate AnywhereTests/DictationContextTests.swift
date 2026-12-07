@@ -58,7 +58,7 @@ final class DictationContextTests: XCTestCase {
     }
 
     func testTerminalClassificationRequiresExplicitAgentTitle() {
-        for bundle in ["com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "net.kovidgoyal.kitty", "org.alacritty", "org.wezfurlong.wezterm", "dev.warp.Warp-Stable"] {
+        for bundle in ["com.apple.Terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty", "net.kovidgoyal.kitty", "org.alacritty", "org.wezfurlong.wezterm", "dev.warp.Warp-Stable", "com.superlogical.rex"] {
             for title in [nil, "zsh — ~/project", "~/project/codex", "CodexNotes", "Claude", String(repeating: "x", count: 301) + " Codex"] as [String?] {
                 XCTAssertEqual(DictationContextClassifier.classification(
                     bundleIdentifier: bundle, documentURL: nil, documentTitle: title, rules: []

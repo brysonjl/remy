@@ -128,6 +128,21 @@ final class RemyInsertionTargetTests: XCTestCase {
         // A known terminal's text surface need not expose settable AXValue.
         XCTAssertTrue(RemyInsertionTarget.supports(Facts(role: "AXTextArea", enabled: true), terminal: true))
         XCTAssertFalse(RemyInsertionTarget.supports(Facts(role: "AXGroup", enabled: true), terminal: true))
+        for bundle in ["com.mitchellh.ghostty", "com.apple.Terminal", "com.googlecode.iterm2", "com.superlogical.rex", "net.kovidgoyal.kitty"] {
+            XCTAssertTrue(RemyInsertionTarget.isTerminal(bundle), bundle)
+        }
+        XCTAssertFalse(RemyInsertionTarget.isTerminal("com.apple.TextEdit"))
+        XCTAssertFalse(RemyInsertionTarget.isTerminal(nil))
+    }
+
+    func testTextSurfaceLabelsIdentifyUnlistedTerminals() {
+        // Observed labels: Terminal AXDescription, Ghostty AXHelp, Rex AXDescription; VS Code-style aria label.
+        for labels in [["shell"], [nil, "Terminal content area"], ["Terminal", nil, nil], ["Terminal 1, zsh"]] as [[String?]] {
+            XCTAssertTrue(RemyInsertionTarget.describesTerminal(labels), "\(labels)")
+        }
+        for labels in [[], [nil, nil, nil], ["Message body"], ["nutshell notes"], ["terminals-list"], ["Seashells"]] as [[String?]] {
+            XCTAssertFalse(RemyInsertionTarget.describesTerminal(labels), "\(labels)")
+        }
     }
 
     func testNativeTextAreaWithoutOptionalEnabledFlagStillRequiresWritingCapability() {
