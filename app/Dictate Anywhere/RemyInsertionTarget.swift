@@ -59,7 +59,7 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
               let field = element(kAXFocusedUIElementAttribute, from: app, deadline: deadline),
               belongs(window, to: processIdentifier, deadline: deadline), belongs(field, to: processIdentifier, deadline: deadline)
         else { trace("captureRejected"); return .unavailable }
-        let terminal = isTerminal(running.bundleIdentifier) || labelsDescribeTerminal(field, deadline: deadline)
+        let terminal = treatsAsTerminal(running.bundleIdentifier) || labelsDescribeTerminal(field, deadline: deadline)
         guard editable(field, window: window, terminal: terminal, deadline: deadline),
               finalIdentityMatches(pid: processIdentifier, launchDate: launchDate, app: app,
                   window: window, field: field, deadline: deadline) else { trace("captureRejected"); return .unavailable }
@@ -70,6 +70,12 @@ nonisolated final class RemyInsertionTarget: @unchecked Sendable {
         }, restoration: { authorization in
             await proof.restore(authorization)
         })
+    }
+    /// Apps the user allowed after pasting by hand get the known-terminal
+    /// policy: relaxed editability, the same role and unsafe-field checks,
+    /// and no automatic paste of multi-line text.
+    static func treatsAsTerminal(_ bundle: String?, defaults: UserDefaults = .standard) -> Bool {
+        isTerminal(bundle) || LearnedPasteApps.allows(bundle, defaults: defaults)
     }
     /// AX references are immutable and used only on bounded IPC workers.
     private final class Proof: @unchecked Sendable {

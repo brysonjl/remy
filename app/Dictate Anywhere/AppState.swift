@@ -64,6 +64,7 @@ final class AppState {
     let volumeController = VolumeController()
     let textInserter: TextInserter
     let overlay = OverlayWindow()
+    let learnedPasteOffer = LearnedPasteOffer()
     let audioDeviceManager = AudioDeviceManager()
     let parakeetEngine = ParakeetEngine()
     let appleSpeechEngine = AppleSpeechEngine()
@@ -2554,6 +2555,15 @@ final class AppState {
         case .failed:
             insertionOrchestrationTrace.end(outcome: "failed")
             trace.end(outcome: "failed")
+        }
+        // The user's own paste into the same app can teach a new paste target.
+        if transcriptDeliveryOverride == nil, authorizedTranscriptDeliveryOverride == nil {
+            let bundle = destination.processIdentifier.flatMap { NSRunningApplication(processIdentifier: $0)?.bundleIdentifier }
+            learnedPasteOffer.arm(permissions.accessibilityGranted ? LearnedPasteApps.pendingOffer(
+                result: result, pasteClaimed: permit.authorization.snapshot.pasteClaimed,
+                allowsPaste: destination.allowsPaste, bundleIdentifier: bundle,
+                treatedAsTerminal: RemyInsertionTarget.treatsAsTerminal(bundle),
+                declined: settings.declinedLearnedPasteApps, at: Date()) : nil)
         }
         insertionTargetApp = nil
         sessionDictationContext = nil
