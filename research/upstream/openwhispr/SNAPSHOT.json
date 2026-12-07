@@ -2,7 +2,7 @@
   "repository": "OpenWhispr/openwhispr",
   "commit": "bcd5ba61d05455761011964e5f4764cb5aa303a7",
   "retrieved": "2026-10-19",
-  "scope": "Selected complete source files, not a clone or buildable checkout. Shell clone failed due to DNS restrictions; retrieved through the connected GitHub tool. No upstream scripts, binaries, or tests executed.",
+  "scope": "Selected complete source files, not a clone or buildable checkout. Shell clone failed due to DNS restrictions; retrieved through the connected GitHub tool. No upstream scripts, binaries, or tests executed. package.json was dropped from the snapshot on 2026-12-07 so GitHub's dependency scanner stops treating this reference copy as an installed project; the research notes link to it at the pinned upstream commit.",
   "files": [
     {
       "path": "LICENSE",
@@ -10,13 +10,6 @@
       "source": "https://github.com/OpenWhispr/openwhispr/blob/bcd5ba61d05455761011964e5f4764cb5aa303a7/LICENSE",
       "sha256": "ecf1a12d3dc51085d2f3a720dc177c7da3cd075ea3fadcc6a1b719fb44ed30e0",
       "bytes": 1071
-    },
-    {
-      "path": "package.json",
-      "gitBlobSha": "0fcf7f2d2523536df6258565e9b79d90f08142c9",
-      "source": "https://github.com/OpenWhispr/openwhispr/blob/bcd5ba61d05455761011964e5f4764cb5aa303a7/package.json",
-      "sha256": "619c02914ef606ccc2d5ef02e128419ca7918ecbc13840e103fea9d26d57510d",
-      "bytes": 13296
     },
     {
       "path": "src/helpers/hotkeyManager.js",
