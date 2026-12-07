@@ -519,8 +519,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/FluidInference/FluidAudio.git";
 			requirement = {
-				kind = exactVersion;
-				version = 0.17.5;
+				kind = revision;
+				revision = 5ce731476a5e815c42635ea79e58bf37642fcb5c;
 			};
 		};
 		E2LLAMA0003 /* XCRemoteSwiftPackageReference "llama" */ = {

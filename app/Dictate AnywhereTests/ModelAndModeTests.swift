@@ -61,13 +61,13 @@ final class ModelAndModeTests: XCTestCase {
     }
 
     /// Nemotron multilingual ships only an ANE-targeted int8 encoder
-    /// ("Apple Silicon only" per FluidAudio), so it is the one model with no
-    /// non-ANE code path. Everything else must stay available on Intel.
-    func testOnlyNemotronMultilingualRequiresAppleNeuralEngine() {
+    /// ("Apple Silicon only" per FluidAudio), and Cohere's port is verified
+    /// only on the Neural Engine. Everything else must stay available on Intel.
+    func testOnlyANETargetedModelsRequireAppleNeuralEngine() {
         for choice in ParakeetModelChoice.allCases {
             XCTAssertEqual(
                 choice.requiresAppleNeuralEngine,
-                choice == .nemotronMultilingual,
+                choice == .nemotronMultilingual || choice == .cohereTranscribe2Nano,
                 "\(choice) has the wrong Neural Engine requirement")
         }
     }
@@ -119,8 +119,8 @@ final class ModelAndModeTests: XCTestCase {
     func testIntelPickerHidesNemotronMultilingualAndKeepsEverythingElse() {
         let intel = ParakeetModelChoice.availableCases(hasNeuralEngine: false)
         XCTAssertFalse(intel.contains(.nemotronMultilingual), "Nemotron multilingual cannot run on Intel")
-        XCTAssertEqual(intel, ParakeetModelChoice.allCases.filter { $0 != .nemotronMultilingual },
-                       "only the ANE-only model should be withheld on Intel")
+        XCTAssertEqual(intel, ParakeetModelChoice.allCases.filter { !$0.requiresAppleNeuralEngine },
+                       "only the ANE-only models should be withheld on Intel")
     }
 
     func testAppleSiliconPickerOffersEveryModel() {
@@ -486,6 +486,29 @@ final class ModelAndModeTests: XCTestCase {
         XCTAssertTrue(ParakeetModelChoice.nemotronMultilingual.supportsLanguage(.chinese))
         XCTAssertTrue(ParakeetModelChoice.senseVoice.supportsLanguage(.chinese))
         XCTAssertFalse(ParakeetModelChoice.englishOnly.supportsLanguage(.chinese))
+    }
+
+    func testCohereTranscribe2NanoIsAPauseSegmentedMultilingualAlternative() {
+        let cohere = ParakeetModelChoice.cohereTranscribe2Nano
+        XCTAssertEqual(ParakeetModelChoice(rawValue: "cohereTranscribe2Nano"), cohere)
+        XCTAssertFalse(cohere.usesTrueStreaming)
+        XCTAssertFalse(cohere.supportsEndOfUtterance)
+        XCTAssertFalse(cohere.supportsFluidAudioVocabulary)
+        XCTAssertEqual(cohere.modelDirectoryName, Repo.cohereTranscribe2NanoCoreml.folderName)
+        XCTAssertEqual(cohere.selectableLanguages, cohere.transcriptionLanguages)
+        XCTAssertFalse(cohere.supportsLanguage(.swedish))
+        // Every offered language must map to a Cohere prompt language.
+        for language in cohere.transcriptionLanguages {
+            XCTAssertNotNil(CohereAsrConfig.Language(rawValue: language.rawValue), "\(language)")
+        }
+        XCTAssertTrue(ParakeetModelChoice.compatibleCatalogChoices(
+            for: .greek, hasNeuralEngine: true).contains(cohere))
+        XCTAssertFalse(ParakeetModelChoice.compatibleCatalogChoices(
+            for: .greek, hasNeuralEngine: false).contains(cohere))
+        for language in SupportedLanguage.allCases {
+            XCTAssertFalse(ParakeetModelChoice.recommendedCatalogChoices(
+                for: language, hasNeuralEngine: true).contains(cohere), "beta stays an alternative")
+        }
     }
 
     func testVocabularySupportMatchesAvailableDecoderPaths() {

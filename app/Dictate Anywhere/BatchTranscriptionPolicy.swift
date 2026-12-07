@@ -38,7 +38,9 @@ nonisolated enum BatchTranscriptionPolicy {
         guard isEnabled else { return false }
         let interval: Int
         if !hasVisibleText { interval = firstPreviewSamples }
-        else if !model.usesTrueStreaming, model != .senseVoice, totalSamples >= sustainedPreviewStartSamples {
+        // Pause-segmented models decode at most one bounded segment per preview.
+        else if !model.usesTrueStreaming, model != .senseVoice, model != .cohereTranscribe2Nano,
+                totalSamples >= sustainedPreviewStartSamples {
             interval = sustainedPreviewDeltaSamples
         } else { interval = previewDeltaSamples }
         return totalSamples - lastPreviewSamples >= interval

@@ -35,6 +35,10 @@ final class RecoveryASRSmokeTests: XCTestCase {
         try await checkFluidAudioRecovery(model: .nemotron1120)
     }
 
+    func testCohereModelRecoversSavedAudio() async throws {
+        try await checkFluidAudioRecovery(model: .cohereTranscribe2Nano)
+    }
+
     /// This inherited smoke scenario uses the SDK's separate-model vocabulary
     /// path, which cannot be isolated with the pinned FluidAudio API.
     func testVocabularyWindowsPreserveBeginningAndEnding() async throws {

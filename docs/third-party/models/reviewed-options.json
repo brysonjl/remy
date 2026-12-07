@@ -184,6 +184,21 @@
         }
       ],
       "scope": "Public metadata review snapshot; does not pin or attest runtime-downloaded files."
+    },
+    {
+      "repository": "FluidInference/cohere-transcribe-2.0-nano-coreml",
+      "review_revision": "e662d2c9cf781c4a6303f023d99999e8acfcbe87",
+      "declared_license": "apache-2.0",
+      "base_model": "CohereLabs/cohere-transcribe-2.0-nano",
+      "files": [
+        {
+          "path": "README.md",
+          "source": "https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml/resolve/e662d2c9cf781c4a6303f023d99999e8acfcbe87/README.md",
+          "sha256": "5f49e0a9d12e87d85dbb19649b8000267bba36b99313edbf4427abd309fa7ac2",
+          "retained_path": "docs/third-party/models/reviewed-options/FluidInference--cohere-transcribe-2.0-nano-coreml/README.md"
+        }
+      ],
+      "scope": "Public metadata review snapshot; does not pin or attest runtime-downloaded files."
     }
   ]
 }

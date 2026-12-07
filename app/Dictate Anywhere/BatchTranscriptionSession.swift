@@ -13,6 +13,15 @@ actor BatchTranscriptionSession {
         case parakeet(AsrManager, SlidingWindowAsrManager)
         case parakeetBatch(AsrManager)
         case senseVoice(SenseVoiceManager)
+        case cohere(CoherePipeline, CoherePipeline.LoadedModels, CohereAsrConfig.Language?)
+
+        /// Decodes bounded segments cut at speech pauses.
+        var segmentsAtPauses: Bool {
+            switch self {
+            case .senseVoice, .cohere: return true
+            case .parakeet, .parakeetBatch: return false
+            }
+        }
     }
 
     private let backend: Backend
@@ -69,6 +78,15 @@ actor BatchTranscriptionSession {
         BatchTranscriptionSession(backend: .senseVoice(manager), vad: vad, previewsEnabled: previewsEnabled)
     }
 
+    /// Cohere decodes one 35 s window per call, so it shares SenseVoice's
+    /// pause segmentation, whose 30 s maximum fits inside that window.
+    static func cohere(pipeline: CoherePipeline, models: CoherePipeline.LoadedModels,
+                       language: CohereAsrConfig.Language?, vad: VadManager?,
+                       previewsEnabled: Bool) -> BatchTranscriptionSession {
+        BatchTranscriptionSession(backend: .cohere(pipeline, models, language), vad: vad,
+                                  previewsEnabled: previewsEnabled)
+    }
+
     private func start() async throws {
         guard case .parakeet(_, let overlapping) = backend else { return }
         let updates = await overlapping.transcriptionUpdates
@@ -96,7 +114,7 @@ actor BatchTranscriptionSession {
             retainPreviewWindow()
         case .parakeetBatch:
             retainPreviewWindow()
-        case .senseVoice: break
+        case .senseVoice, .cohere: break
         }
         if vad != nil {
             vadPending.append(newSamples)
@@ -128,7 +146,7 @@ actor BatchTranscriptionSession {
                 vadState = result.state
                 vadPending.discardFirst(count)
                 speechPresence.observe(isSpeech: result.state.triggered, at: min(result.state.processedSamples, totalSamples))
-                if case .senseVoice = backend, let event = result.event, event.isEnd {
+                if backend.segmentsAtPauses, let event = result.event, event.isEnd {
                     pauseBoundaries.recordPause(at: min(event.sampleIndex, totalSamples))
                 }
             }
@@ -160,7 +178,7 @@ actor BatchTranscriptionSession {
             let skipped = samples.count - windowCount
             input = Array(samples.samples.suffix(windowCount))
             inputStartSample = startSample + skipped
-        case .senseVoice:
+        case .senseVoice, .cohere:
             input = Array(samples.samples.prefix(BatchTranscriptionPolicy.senseVoiceMaximumSamples))
             inputStartSample = startSample
         }
@@ -180,18 +198,33 @@ actor BatchTranscriptionSession {
             var state = TdtDecoderState.make(decoderLayers: await manager.decoderLayerCount)
             let result = try await manager.transcribe(input, decoderState: &state, language: language)
             return previewTimeline.recordProvisionalPreview(result, startingAt: inputStartSample)
-        case .senseVoice(let manager):
-            let result = try await manager.transcribe(audio: input)
+        case .senseVoice, .cohere:
+            let result = try await transcribeSegment(input)
             return ParakeetEngine.joinChunkTranscripts(base: committedText, addition: result)
         }
     }
 
+    private func transcribeSegment(_ audio: [Float]) async throws -> String {
+        switch backend {
+        case .senseVoice(let manager):
+            return try await manager.transcribe(audio: audio)
+        case .cohere(let pipeline, let models, let language):
+            // A retained failed segment can outgrow one window; long-form slides over it.
+            if audio.count > CohereAsrConfig.maxSamples {
+                return try await pipeline.transcribeLong(audio: audio, models: models, language: language).text
+            }
+            return try await pipeline.transcribe(audio: audio, models: models, language: language).text
+        case .parakeet, .parakeetBatch:
+            preconditionFailure("TDT backends do not decode pause segments")
+        }
+    }
+
     private func commitSenseVoiceSegments() async throws {
-        guard case .senseVoice(let manager) = backend else { return }
+        guard backend.segmentsAtPauses else { return }
         while let boundary = pauseBoundaries.nextBoundary(start: startSample, end: totalSamples) {
             let count = boundary - startSample
             let chunk = Array(samples.samples.prefix(count))
-            let text = try await manager.transcribe(audio: chunk)
+            let text = try await transcribeSegment(chunk)
             // Retire audio only after a successful decode, preserving failure recovery.
             committedText = ParakeetEngine.joinChunkTranscripts(base: committedText, addition: text)
             samples.discardFirst(count)
@@ -218,10 +251,10 @@ actor BatchTranscriptionSession {
                 await closeOverlap(overlapping)
                 throw error
             }
-        case .senseVoice(let manager):
+        case .senseVoice, .cohere:
             try await commitSenseVoiceSegments()
             if !samples.isEmpty {
-                let text = try await manager.transcribe(audio: Array(samples.samples))
+                let text = try await transcribeSegment(Array(samples.samples))
                 committedText = ParakeetEngine.joinChunkTranscripts(base: committedText, addition: text)
                 samples.reset()
             }
