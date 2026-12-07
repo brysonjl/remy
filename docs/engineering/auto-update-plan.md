@@ -1,9 +1,10 @@
 # Auto-update plan
 
-Status: implementation exists on the `feature/auto-update` branch. The trust
-keys are not generated and the feed is not published. Releases stay manual
-until the public key file is committed through a reviewed change and a
-rehearsal passes. This plan must stay consistent with
+Status: implementation is merged. The signing key exists in the owner's
+keychain and its public key is in `app/Config/sparkle-public-ed-key.txt` on
+the key-file PR branch, where rehearsal candidates are built. The feed is not
+published. Releases from main stay manual until that PR merges after a
+passing rehearsal. This plan must stay consistent with
 [app/RELEASE.md](../../app/RELEASE.md) and
 [release readiness](../release-readiness.md).
 
@@ -57,7 +58,7 @@ Non-goals for the first iteration:
 | Framework | Sparkle (already pinned) | In-place swap preserves TCC permissions and bundle identity; EdDSA-signed feed; mature relaunch logic; already in the bundle. A hand-rolled updater re-implements the manual flow with new trust questions. |
 | Channels | Stable only | One feed reduces appcast and testing surface; a prerelease channel can be added later without breaking the feed format. |
 | Default state | Off; user opts in with a Settings toggle | `SUEnableAutomaticChecks` is set explicitly in Info.plist, so Sparkle does not show its "check automatically?" permission prompt. No network call happens until the user opts in or checks manually. |
-| Install behavior | Prompt to install; not silent | The user stays in control of when the app restarts. |
+| Install behavior | Prompt to install; not silent. `SUAllowsAutomaticUpdates` is false in Info.plist, which hides Sparkle's "automatically download and install" option. | The user stays in control of when the app restarts. The rehearsal found that option in Sparkle's update window. |
 | Where the updater is enabled | Only when compiled with `DISTRIBUTION_BUILD` and the bundle's Info.plist has both `SUFeedURL` and `SUPublicEDKey` | Otherwise nothing from Sparkle is instantiated. Dev and local builds can never check. |
 | Info.plist | Source plist stays unconfigured; the release script injects `SUFeedURL` and `SUPublicEDKey` into the archived app's plist before code signing, for distribution builds only | Keeps `check.py` and `remy-local.sh` unchanged. Only `verify-release-app.py` (new `manual\|sparkle` policy) and `release-macos.template.sh` change. |
 | Trust mode switch | Committed file `app/Config/sparkle-public-ed-key.txt` (base64 Ed25519 public key) | Absent: releases stay manual exactly as today. Committing it through a reviewed PR is the explicit trust milestone that turns on the Sparkle policy for subsequent distribution builds. |
@@ -155,9 +156,10 @@ flowchart LR
 
 ### 4. Sequencing
 
-1. Implementation on this branch (done as of this writing; see status).
-2. Security review of this plan. Generate keys and write the custody note.
-3. Rehearsal (below), with the public key committed on the rehearsal branch.
+1. Implementation (merged).
+2. Security review of this plan. Generate keys and write the custody note
+   (keys generated and backed up).
+3. Rehearsal (below), built from the key-file PR branch.
 4. Merge the key file through a reviewed PR. This enables the sparkle policy.
 5. First Sparkle-enabled release ships as a manual DMG install. Later
    releases reach opted-in users through the feed. The manual DMG path stays

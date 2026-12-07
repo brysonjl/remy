@@ -24,7 +24,8 @@ class BundlePolicyTests(unittest.TestCase):
         executable.chmod(0o755)
         self.info = dict(CFBundleIdentifier='io.github.brysonjl.remy', CFBundleExecutable='Remy',
                          CFBundleShortVersionString='0.1.0', CFBundleVersion='1',
-                         SUEnableAutomaticChecks=False, SUAutomaticallyUpdate=False)
+                         SUEnableAutomaticChecks=False, SUAutomaticallyUpdate=False,
+                         SUAllowsAutomaticUpdates=False)
         self.write_info()
         self.file = patch.object(module.subprocess, 'check_output', side_effect=lambda args, **kwargs: 'Mach-O fixture' if Path(args[-1]).name != 'Info.plist' else 'XML plist').start()
         self.lipo = patch.object(module.subprocess, 'run').start()
@@ -83,13 +84,16 @@ class BundlePolicyTests(unittest.TestCase):
                 del self.info[key]
 
     def test_automatic_or_unspecified_updates_rejected(self):
-        for value in (True, None):
-            self.info['SUAutomaticallyUpdate'] = value
-            if value is None:
-                del self.info['SUAutomaticallyUpdate']
-            self.write_info()
-            with self.assertRaisesRegex(ValueError, 'Automatic updates'):
-                module.verify(self.app)
+        for key in ('SUAutomaticallyUpdate', 'SUAllowsAutomaticUpdates'):
+            for value in (True, None):
+                with self.subTest(key=key, value=value):
+                    self.info[key] = value
+                    if value is None:
+                        del self.info[key]
+                    self.write_info()
+                    with self.assertRaisesRegex(ValueError, 'Automatic updates'):
+                        module.verify(self.app)
+                    self.info[key] = False
 
     def sparkle_bundle(self, helper_details=None):
         self.info.update(SUFeedURL=module.FEED_URL, SUPublicEDKey=base64.b64encode(bytes(32)).decode())
@@ -120,10 +124,11 @@ class BundlePolicyTests(unittest.TestCase):
             ({'SUPublicDSAKey': 'dsa'}, 'DSA'),
             ({'SUAutomaticallyUpdate': True}, 'Automatic updates'),
             ({'SUEnableAutomaticChecks': True}, 'Automatic updates'),
+            ({'SUAllowsAutomaticUpdates': True}, 'Automatic updates'),
         ]
         for change, reason in cases:
             with self.subTest(change=change):
-                self.info.update(SUEnableAutomaticChecks=False, SUAutomaticallyUpdate=False)
+                self.info.update(SUEnableAutomaticChecks=False, SUAutomaticallyUpdate=False, SUAllowsAutomaticUpdates=False)
                 self.info.pop('SUPublicDSAKey', None)
                 self.sparkle_bundle()
                 self.info.update(change)

@@ -43,7 +43,8 @@ def verify(app, version=None, build=None, team=None, policy='manual'):
         require(info.get('SUFeedURL') == FEED_URL, 'Sparkle feed URL must be the Remy appcast')
         require(valid_ed_key(info.get('SUPublicEDKey')), 'Sparkle public EdDSA key must be base64 of 32 bytes')
         require('SUPublicDSAKey' not in info, 'Legacy DSA key must not be configured')
-    require(info.get('SUEnableAutomaticChecks') is False and info.get('SUAutomaticallyUpdate') is False, 'Automatic updates must remain disabled')
+    require(info.get('SUEnableAutomaticChecks') is False and info.get('SUAutomaticallyUpdate') is False
+            and info.get('SUAllowsAutomaticUpdates') is False, 'Automatic updates must remain disabled')
     if version is not None:
         require(info.get('CFBundleShortVersionString') == version and str(info.get('CFBundleVersion')) == build, 'Packaged version/build differs from candidate')
     name = info['CFBundleExecutable']

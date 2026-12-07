@@ -86,7 +86,8 @@ for path in selected:
 info = plistlib.loads((ROOT / 'app/Dictate Anywhere/Info.plist').read_bytes())
 require(not info.get('SUFeedURL') and not info.get('SUPublicEDKey') and not info.get('SUPublicDSAKey'),
         'Source plist must not configure an updater feed or signing key.')
-require(info.get('SUEnableAutomaticChecks') is False and info.get('SUAutomaticallyUpdate') is False,
+require(info.get('SUEnableAutomaticChecks') is False and info.get('SUAutomaticallyUpdate') is False
+        and info.get('SUAllowsAutomaticUpdates') is False,
         'Source plist automatic updater flags must be explicitly false.')
 project = (ROOT / 'app/Dictate Anywhere.xcodeproj/project.pbxproj').read_text()
 require('REMY_APPLICATION_BUNDLE_IDENTIFIER = "io.github.brysonjl.remy.dev";' in project
