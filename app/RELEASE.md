@@ -1,11 +1,14 @@
 # Remy release preparation
 
 The initial binary release target is **Apple silicon (arm64), manual updates,
-DMG installation**. The first prerelease, 0.1.0, was published on 2026-11-07
+DMG installation**. Manual remains the default and the DMG remains the primary
+artifact. An opt-in Sparkle update policy is implemented but off until the
+public key file is committed and a rehearsal passes; see the
+[auto-update plan](../docs/engineering/auto-update-plan.md). The first prerelease, 0.1.0, was published on 2026-11-07
 ([release record](../validation/results/2026-11-07-release-0.1.0/README.md)); 0.2.0 on 2026-11-09
 ([release record](../validation/results/2026-11-09-release-0.2.0/README.md)); the latest, 0.2.1, on
-2026-11-16 ([release record](../validation/results/2026-11-16-release-0.2.1/README.md)). Intel support and
-Sparkle update feeds are outside this first release scope. Existing development
+2026-11-16 ([release record](../validation/results/2026-11-16-release-0.2.1/README.md)). Intel support is outside this first release scope, and no published release
+contains a working updater. Existing development
 versions (`2.12.16`, build `58`) are inherited metadata, not Remy's release history.
 
 ## Candidate prerequisites
@@ -43,6 +46,8 @@ cp scripts/release-macos.template.sh scripts/release-macos.sh
 chmod +x scripts/release-macos.sh
 ```
 
+Re-copy the template whenever it changes; the ignored copy does not update itself.
+
 `release-macos.sh` is ignored by Git. Compare any existing local copy with the
 committed template before each candidate. Set the following in your shell or
 ignored local script, substituting values you own:
@@ -61,7 +66,7 @@ The script requires a clean committed working tree and refuses to replace an
 existing candidate output. It resolves/verifies locked package revisions and
 binary-archive hashes, archives arm64 with distribution tracing disabled, packages
 LICENSE/ATTRIBUTION/third-party notices inside the app, verifies the bundle identity
-and disabled updater, signs, notarizes/staples/validates the app and DMG, then mounts
+and the update policy (disabled updater in manual mode), signs, notarizes/staples/validates the app and DMG, then mounts
 the DMG and checks its app signature, architecture and Gatekeeper assessment.
 Both notary submissions must return JSON status **Accepted**, even when the tool
 itself exits zero. Any failed hard gate aborts without promoting a candidate.
@@ -75,10 +80,36 @@ Completed outputs are under `dist/Remy-<version>-<build>-arm64/`:
 - `dependencies.json` and the two notarization response JSON files: verification
   evidence for maintainer review. Review identifiers before sharing these reports.
 
-A temporary ZIP exists only for app notarization. No update feed, Sparkle signing
-key, public ZIP or PKG is generated. The inherited Sparkle framework may remain
-linked with its updater disabled. Enabling updates later requires independently
-owned trust, update/migration testing, and review of foundation policy.
+In the default manual policy, a temporary ZIP exists only for app notarization.
+No update feed, Sparkle signing key, public ZIP or PKG is generated, and the
+inherited Sparkle framework stays linked with its updater disabled.
+
+### Sparkle policy (opt-in)
+
+The script uses the sparkle policy only when `app/Config/sparkle-public-ed-key.txt`
+(a base64 Ed25519 public key) exists. Committing that file through a reviewed PR is
+the trust milestone; without it, releases are manual exactly as above. Source
+Info.plist never carries a feed or key: for distribution builds the script injects
+`SUFeedURL` and `SUPublicEDKey` into the archived app before code signing, and
+`verify-release-app.py` checks them. A rehearsal must pass first (see the plan's
+validation section).
+
+In sparkle mode the candidate directory also contains:
+
+- `Remy-<version>-arm64.zip`: made from the stapled app after notarization; the
+  extracted copy is checked (stapler, codesign, verifier, spctl) and signed with
+  Sparkle's `sign_update`.
+- `appcast.xml`: a one-item feed written by `scripts/make-appcast.py`.
+- `release.json` adds `update_policy`, `update_archive` and `appcast_sha256`;
+  `SHA256SUMS` lists the DMG, ZIP and appcast.
+
+The script never uploads. Publishing the appcast (GitHub Pages) and the ZIP
+(GitHub release) is a separate, owner-reviewed step.
+
+**Key custody:** the EdDSA private key lives only in the owner's login keychain on
+the packaging Mac, never in CI or the repository. Keep a backup; losing the key
+means existing installs must be reinstalled manually, and a compromised key allows
+arbitrary code on opted-in Macs. See [SECURITY.md](../SECURITY.md).
 
 ## Verification and publication
 

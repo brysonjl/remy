@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cancelDictationMenuItem: NSMenuItem?
     private var stopDictationMenuItem: NSMenuItem?
     private var useRawCleanupMenuItem: NSMenuItem?
+    private var checkForUpdatesMenuItem: NSMenuItem?
     private var isTerminating = false
 
     override init() {
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         configureFluidAudioLogging()
         guard !Self.isRunningTests else { return }
         guard enforceSingleInstance() else { return }
+        SoftwareUpdater.shared.start { [appState] in appState.status == .idle }
         let trace = PerfTrace.begin("app.launch")
         defer { trace.end() }
         NSApp.disableRelaunchOnLogin()
@@ -163,11 +165,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
+        if SoftwareUpdater.isEnabled {
+            let updateItem = NSMenuItem(title: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "")
+            updateItem.target = self
+            checkForUpdatesMenuItem = updateItem
+            menu.addItem(updateItem)
+        }
+
         let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
         statusItem?.menu = menu
+    }
+
+    @objc private func checkForUpdates() {
+        SoftwareUpdater.shared.checkForUpdates()
     }
 
     /// Ensures only one process for this Remy build identity stays active.
@@ -315,6 +328,13 @@ extension AppDelegate: NSMenuDelegate {
             stopDictationMenuItem?.isHidden = !appState.canStopDictation
             cancelDictationMenuItem?.isHidden = !appState.canCancelDictation
             useRawCleanupMenuItem?.isHidden = !appState.canUseRawCleanup
+            if let version = SoftwareUpdater.shared.availableUpdateVersion {
+                checkForUpdatesMenuItem?.title = "Update Available (\(version))…"
+            } else {
+                checkForUpdatesMenuItem?.title = "Check for Updates…"
+            }
+            checkForUpdatesMenuItem?.isEnabled = SoftwareUpdater.shared.canCheckForUpdates
+                || SoftwareUpdater.shared.availableUpdateVersion != nil
             customVocabularyMenuItem?.isHidden =
                 Settings.shared.engineChoice != .assemblyAI
                 && !Settings.shared

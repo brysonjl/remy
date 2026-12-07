@@ -54,6 +54,13 @@ and apps whose context is disabled by an app rule are never read. The result
 replaces the selection through the clipboard and stays on the clipboard, like a
 dictation. Transforms are not saved to History and write no files.
 
+**Update checks** are off by default. They happen only after you turn on automatic
+checks in Settings or choose Check for Updates. A check is an HTTPS request for the
+update feed; it reveals your IP address and a User-Agent with the app name and
+version and the Sparkle version. Sparkle's system profiling is not enabled. Update
+downloads come from GitHub release assets. Development and local builds never
+check.
+
 Remy's application data is scoped to its bundle identity under
 `~/Library/Application Support/<bundle identifier>/`. Release uses
 `io.github.brysonjl.remy`; Dev uses `io.github.brysonjl.remy.dev`. Deleting data in one

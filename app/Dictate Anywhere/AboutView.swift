@@ -42,7 +42,11 @@ struct AboutView: View {
             .padding(.vertical, 28)
             .padding(.horizontal, 24)
 
-            DSCardCaption(text: SoftwareUpdater.unavailableReason)
+            if SoftwareUpdater.isEnabled {
+                AboutUpdateRow()
+            } else {
+                DSCardCaption(text: SoftwareUpdater.unavailableReason)
+            }
 
             if let resourceRoot = Bundle.main.resourceURL,
                FileManager.default.fileExists(atPath: resourceRoot.appendingPathComponent("OpenSourceNotices").path) {
@@ -156,5 +160,21 @@ private struct LibraryRow: View {
         }
         .padding(.vertical, 14)
         .padding(.horizontal, DS.Spacing.rowHorizontal)
+    }
+}
+
+private struct AboutUpdateRow: View {
+    private let updater = SoftwareUpdater.shared
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let version = updater.availableUpdateVersion {
+                DSCardCaption(text: "Update available: \(version)")
+                DSInsetButton(title: "Install…") { updater.checkForUpdates() }
+            } else {
+                DSInsetButton(title: "Check for Updates…") { updater.checkForUpdates() }
+                    .disabled(!updater.canCheckForUpdates)
+            }
+        }
     }
 }

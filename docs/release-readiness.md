@@ -3,7 +3,8 @@
 Remy's source is public, and 0.2.1 is available as an early beta prerelease DMG.
 The public name is Remy, with bundle identifier `io.github.brysonjl.remy`
 (Dev: `.dev`). The first binary scope is Apple silicon with manual updates;
-Intel support and an automatic update feed require separate validation.
+Intel support and an automatic update feed require separate validation (see the
+[auto-update plan](engineering/auto-update-plan.md#5-validation-plan-the-dominant-cost)).
 
 This checklist tracks the current working tree. A completed checklist is not
 authorization to publish a release.
@@ -62,6 +63,7 @@ remaining gates below are open; see the
 | Fault and quality tests | Cancellation, clipboard changes, permissions, provider errors, storage/model failures and semantic preservation pass or have explicitly scoped exceptions |
 | Reliability | Lifecycle and mixed-use soak evidence meets the [acceptance policy](evaluation/acceptance.md), or the owner records a narrower beta claim |
 | Manual update and rollback | Fresh install, upgrade, schema compatibility, permissions, offline restart and uninstall exercised |
+| Automatic update (sparkle policy only) | A rehearsal from one Sparkle-enabled notarized build to the next updates in place with no new permission prompts and data untouched; a lower-version item and a bad signature are both rejected |
 | Distribution trust | Developer ID signature, accepted notarization, stapling, DMG validation and mounted-app Gatekeeper assessment pass |
 
 Use the prescribed release-script flow in [app/RELEASE.md](../app/RELEASE.md).

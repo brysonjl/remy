@@ -49,6 +49,10 @@ struct SettingsView: View {
                 }
             }
 
+            if SoftwareUpdater.isEnabled {
+                UpdatesSection()
+            }
+
             DSSection(overline: "Display") {
                 DSDetailRow(
                     label: "Theme",
@@ -230,5 +234,33 @@ struct SettingsView: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, DS.Spacing.rowHorizontal)
+    }
+}
+
+private struct UpdatesSection: View {
+    private let updater = SoftwareUpdater.shared
+
+    var body: some View {
+        @Bindable var updater = updater
+
+        DSSection(overline: "Updates") {
+            DSDetailRow(
+                label: "Check for updates automatically",
+                caption: "Checks daily. Updates are never installed without your approval."
+            ) {
+                DSSwitch(accessibilityName: "Check for updates automatically", isOn: $updater.automaticallyChecksForUpdates)
+            }
+            DSDivider()
+            if let version = updater.availableUpdateVersion {
+                DSInfoRow(label: "Update available: \(version)") {
+                    DSInsetButton(title: "Install…") { updater.checkForUpdates() }
+                }
+            } else {
+                DSInfoRow(label: "Check for updates now") {
+                    DSInsetButton(title: "Check for Updates…") { updater.checkForUpdates() }
+                        .disabled(!updater.canCheckForUpdates)
+                }
+            }
+        }
     }
 }

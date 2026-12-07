@@ -1,4 +1,5 @@
 """Portable bundle-policy tests: no signing, Xcode, or executable launch."""
+import base64
 import importlib.util
 from pathlib import Path
 import plistlib
@@ -89,6 +90,84 @@ class BundlePolicyTests(unittest.TestCase):
             self.write_info()
             with self.assertRaisesRegex(ValueError, 'Automatic updates'):
                 module.verify(self.app)
+
+    def sparkle_bundle(self, helper_details=None):
+        self.info.update(SUFeedURL=module.FEED_URL, SUPublicEDKey=base64.b64encode(bytes(32)).decode())
+        self.write_info()
+        framework = self.app / module.SPARKLE_FRAMEWORK
+        for relative in (module.SPARKLE_FRAMEWORK, *(f'{module.SPARKLE_FRAMEWORK}/Versions/B/{h}' for h in module.SPARKLE_HELPERS)):
+            (self.app / relative).mkdir(parents=True, exist_ok=True) if relative != f'{module.SPARKLE_FRAMEWORK}/Versions/B/Autoupdate' else None
+        (framework / 'Versions/B/Autoupdate').write_bytes(b'fixture')
+        good = 'TeamIdentifier=TESTTEAMID\nAuthority=Developer ID Application: Fixture\nCodeDirectory flags=0x10000(runtime)\n'
+        def output(args, **kwargs):
+            if args[0] == 'codesign':
+                if '--entitlements' in args:
+                    return plistlib.dumps({'com.apple.security.device.audio-input': True})
+                return (helper_details or {}).get(Path(args[-1]).name, good)
+            return 'XML plist' if Path(args[-1]).name == 'Info.plist' else 'Mach-O fixture'
+        self.file.side_effect = output
+
+    def test_valid_sparkle_bundle(self):
+        self.sparkle_bundle()
+        module.verify(self.app, '0.1.0', '1', 'TESTTEAMID', 'sparkle')
+
+    def test_sparkle_bad_trust_configuration(self):
+        cases = [
+            ({'SUFeedURL': 'http://brysonjl.github.io/remy/appcast.xml'}, 'feed URL'),
+            ({'SUFeedURL': 'https://example.com/appcast.xml'}, 'feed URL'),
+            ({'SUPublicEDKey': base64.b64encode(bytes(31)).decode()}, 'EdDSA key'),
+            ({'SUPublicEDKey': 'not base64!'}, 'EdDSA key'),
+            ({'SUPublicDSAKey': 'dsa'}, 'DSA'),
+            ({'SUAutomaticallyUpdate': True}, 'Automatic updates'),
+            ({'SUEnableAutomaticChecks': True}, 'Automatic updates'),
+        ]
+        for change, reason in cases:
+            with self.subTest(change=change):
+                self.info.update(SUEnableAutomaticChecks=False, SUAutomaticallyUpdate=False)
+                self.info.pop('SUPublicDSAKey', None)
+                self.sparkle_bundle()
+                self.info.update(change)
+                self.write_info()
+                with self.assertRaisesRegex(ValueError, reason):
+                    module.verify(self.app, policy='sparkle')
+
+    def test_half_configured_feed_rejected_under_both_policies(self):
+        self.info['SUFeedURL'] = module.FEED_URL
+        self.write_info()
+        for policy in ('manual', 'sparkle'):
+            with self.subTest(policy=policy), self.assertRaises(ValueError):
+                module.verify(self.app, policy=policy)
+
+    def test_manual_policy_rejects_configured_bundle(self):
+        self.sparkle_bundle()
+        with self.assertRaisesRegex(ValueError, 'Updater trust'):
+            module.verify(self.app)
+
+    def test_sparkle_policy_rejects_unconfigured_bundle(self):
+        with self.assertRaisesRegex(ValueError, 'feed URL'):
+            module.verify(self.app, policy='sparkle')
+
+    def test_unknown_policy_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'policy'):
+            module.verify(self.app, policy='automatic')
+
+    def test_sparkle_helper_signed_by_wrong_team_or_without_runtime(self):
+        cases = [
+            ('TeamIdentifier=WRONG\nAuthority=Developer ID Application: Fixture\n(runtime)\n', 'different team'),
+            ('TeamIdentifier=TESTTEAMID\nAuthority=Developer ID Application: Fixture\n', 'Hardened runtime'),
+        ]
+        for name in ('Sparkle.framework', 'Autoupdate', 'Updater.app', 'Downloader.xpc', 'Installer.xpc'):
+            for details, reason in cases:
+                with self.subTest(helper=name, reason=reason):
+                    self.sparkle_bundle({name: details})
+                    with self.assertRaisesRegex(ValueError, reason):
+                        module.verify(self.app, '0.1.0', '1', 'TESTTEAMID', 'sparkle')
+
+    def test_missing_sparkle_helper_rejected(self):
+        self.sparkle_bundle()
+        (self.app / module.SPARKLE_FRAMEWORK / 'Versions/B/Autoupdate').unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing Sparkle'):
+            module.verify(self.app, '0.1.0', '1', 'TESTTEAMID', 'sparkle')
 
     def test_missing_main(self):
         (self.app / 'Contents/MacOS/Remy').unlink()
