@@ -32,7 +32,7 @@ the [auto-update plan](docs/engineering/auto-update-plan.md).
 ## Supported versions and disclosure
 
 Fixes target the main branch and the next release; the current release is the
-0.3.0 early beta prerelease. There is no published security support window for
+0.4.0 early beta prerelease. There is no published security support window for
 older builds, which should be reproduced against current source where practical.
 Maintainers will triage reports and coordinate a fix and public advisory when
 appropriate. There is no promised response deadline, bounty program, or guarantee

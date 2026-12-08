@@ -3,6 +3,20 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## 0.4.0 — 2026-12-08 (early beta prerelease)
+
+- **Cohere Transcribe 2 Nano (beta).** A compact 450M-parameter multilingual
+  model from Cohere, run on-device, under Speech Model → Alternatives. About
+  500 MB; English, German, Dutch, Spanish, French, Italian, Portuguese, Polish,
+  Greek and Chinese. Long dictation is split at pauses.
+- **FluidAudio 0.18.6**, up from 0.17.5, with a repeated third-party notice
+  review (NemoTextProcessing v0.3.4, new FluidAudio notices).
+- **Cleanup model prepared once.** Changing the cleanup model while it was still
+  loading could prepare the new one twice.
+
+See the [0.4.0 release record](validation/results/2026-12-08-release-0.4.0/README.md)
+for the published artifact and checks.
+
 ## 0.3.0 — 2026-12-07 (early beta prerelease)
 
 - **Auto-paste into terminals.** Rex and other terminals now get pasted text
