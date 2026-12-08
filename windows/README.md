@@ -32,6 +32,8 @@ custom acoustic vocabulary and input-source switching.
 To make the release zip (runs the tests first):
 `powershell -ExecutionPolicy Bypass -File windows/scripts/package-release.ps1`.
 It writes `windows/out/release/Remy-Windows-<version>-x64.zip` and a `.sha256` file.
+After publishing a release, update its link in the root README and in the `#windows`
+section of `site/index.html` (see [site/README.md](../site/README.md)).
 
 To build and run by hand:
 
