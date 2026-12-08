@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Downloading Remy</title>
+<link rel="icon" href="../favicon.png">
+<noscript><meta http-equiv="refresh" content="0; url=https://github.com/brysonjl/remy/releases"></noscript>
+<style>
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center;
+    background: #F3F1E9; color: #142D3B; font: 16px/1.55 system-ui, -apple-system, sans-serif;
+  }
+  a { color: #08777B; }
+  img { width: 72px; height: 72px; }
+  p { margin: 14px 24px 0; }
+  @media (prefers-color-scheme: dark) { body { background: #101E2A; color: #F5F2E9; } a { color: #61DCCF; } }
+</style>
+</head>
+<body>
+<div>
+  <img src="../assets/remy-icon.png" alt="">
+  <p>Fetching the latest Remy for you.</p>
+  <p>Nothing happening? <a href="https://github.com/brysonjl/remy/releases">Get it from GitHub Releases</a>.</p>
+</div>
+<script src="../assets/latest.js"></script>
+<script>
+  remyLatest('../appcast.xml').then((latest) => {
+    location.replace(latest ? latest.dmg : 'https://github.com/brysonjl/remy/releases');
+  });
+</script>
+</body>
+</html>
