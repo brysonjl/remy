@@ -1,6 +1,8 @@
 ## Change
 
 Describe the problem and resulting behavior. Link the relevant issue if any.
+If it changes what users see (features, requirements, install steps), update
+`README.md` and the download site's copy in `site/index.html` too.
 
 ## Verification
 

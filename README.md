@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/brysonjl/remy/releases"><strong>Download for Mac</strong></a> ·
+  <a href="https://brysonjl.github.io/remy/download/"><strong>Download for Mac</strong></a> ·
+  <a href="https://brysonjl.github.io/remy/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#under-the-hood">Under the hood</a> ·
   <a href="#build-from-source">Build from source</a> ·
@@ -114,9 +115,9 @@ pick it up again. Long dictations are supported.
 
 ## Quick start
 
-1. **Download** the latest `Remy-<version>-arm64.dmg` from
-   [Releases](https://github.com/brysonjl/remy/releases), open it and drag
-   **Remy** to **Applications**.
+1. **[Download Remy](https://brysonjl.github.io/remy/download/)** (always the
+   latest DMG), open it and drag **Remy** to **Applications**. Release notes and
+   older versions are on [GitHub Releases](https://github.com/brysonjl/remy/releases).
 2. **Open Remy** and allow **Microphone** and **Accessibility** access when asked.
    Accessibility is what lets Remy type into other apps.
 3. **Get the speech model.** In **Speech Model**, choose **FluidAudio** with
@@ -132,8 +133,10 @@ Then explore **Transcript Cleanup** to choose a cleanup model, and
 your own API key, which is stored in your macOS Keychain.
 
 **Requirements:** an Apple silicon Mac (M1 or later). The app targets macOS 14 and
-later; testing so far has been on recent macOS releases. Updates are manual for
-now: download the new DMG and replace the app.
+later; testing so far has been on recent macOS releases. From 0.3.0, turn on
+**Settings → General → Updates** to receive later releases in place (off by
+default); otherwise [download the new DMG](https://brysonjl.github.io/remy/download/)
+and replace the app.
 
 ## Privacy
 
@@ -157,7 +160,7 @@ Details: [privacy and data lifecycle](docs/privacy.md).
 | **Cleanup, bring your own** | OpenRouter and any OpenAI-compatible endpoint, with named profiles; keys in the Keychain |
 | **Delivery** | Accessibility-based insertion with destination and clipboard checks, and manual paste as a fallback |
 | **Storage** | Local history, recovery and settings in `~/Library/Application Support/io.github.brysonjl.remy` |
-| **Updates** | Manual, from notarized DMGs on GitHub Releases |
+| **Updates** | Opt-in in-app updates from 0.3.0 (signed, approval required), or notarized DMGs on GitHub Releases |
 
 More detail: [architecture and session contracts](docs/architecture.md),
 [cleanup policy](docs/cleanup-policy.md) and
@@ -236,7 +239,8 @@ app's main features: hold-to-talk dictation, the floating recorder, local
 Parakeet v2 speech recognition, S1-mini and remote cleanup, history and recovery.
 It is a preview.
 
-**[Download Remy for Windows 0.1.0 (preview)](https://github.com/brysonjl/remy/releases/tag/windows-v0.1.0)**: unzip it and run
+**[Download Remy for Windows 0.1.0 (preview)](https://github.com/brysonjl/remy/releases/download/windows-v0.1.0/Remy-Windows-0.1.0-x64.zip)**
+([release notes](https://github.com/brysonjl/remy/releases/tag/windows-v0.1.0)): unzip it and run
 `Remy.exe`. The app isn't code-signed yet, so Windows may show "Windows protected
 your PC"; click **More info**, then **Run anyway**. See the
 [Windows README](windows/README.md) to build it yourself.

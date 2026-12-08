@@ -2,13 +2,14 @@
 
 The initial binary release target is **Apple silicon (arm64), manual updates,
 DMG installation**. Manual remains the default and the DMG remains the primary
-artifact. An opt-in Sparkle update policy is implemented but off until the
-public key file is committed and a rehearsal passes; see the
+artifact. Since 0.3.0 the public key file is committed, so release builds use
+the opt-in Sparkle policy; see the
 [auto-update plan](../docs/engineering/auto-update-plan.md). The first prerelease, 0.1.0, was published on 2026-11-07
 ([release record](../validation/results/2026-11-07-release-0.1.0/README.md)); 0.2.0 on 2026-11-09
-([release record](../validation/results/2026-11-09-release-0.2.0/README.md)); the latest, 0.2.1, on
-2026-11-16 ([release record](../validation/results/2026-11-16-release-0.2.1/README.md)). Intel support is outside this first release scope, and no published release
-contains a working updater. Existing development
+([release record](../validation/results/2026-11-09-release-0.2.0/README.md)); 0.2.1 on 2026-11-16
+([release record](../validation/results/2026-11-16-release-0.2.1/README.md)); the latest, 0.3.0, on
+2026-12-07 ([release record](../validation/results/2026-12-07-release-0.3.0/README.md)). Intel support is outside this first release scope. 0.3.0 is the first
+release with a working updater; earlier versions must install it from the DMG. Existing development
 versions (`2.12.16`, build `58`) are inherited metadata, not Remy's release history.
 
 ## Candidate prerequisites
@@ -142,13 +143,41 @@ the inventory's unresolved transitive items are not legal clearance.
 Publish only after these checks and owner release decisions are complete. Link the
 exact source commit/tag and prerelease notes, attach the verified DMG and checksum,
 and verify downloaded bytes match `SHA256SUMS`. Never expose an upstream appcast.
-GitHub's `releases/latest` link skips prereleases, so link to the releases page
-while only prereleases exist.
+GitHub's `releases/latest` link skips prereleases, so don't link to it. Link to the
+download site instead: `https://brysonjl.github.io/remy/` (or `/download/` for the
+DMG itself). The site reads the version from the published `appcast.xml`, so
+publishing the appcast is what moves it to the new release; a release without
+an appcast leaves the site on the previous one. Its source and publishing steps
+are in [`site/`](../site/README.md).
 The script does not commit, tag, upload or publish.
 
 Per [AGENTS.md](AGENTS.md), a DMG must be notarized, stapled and validated before
 publication. If any check fails, stop release publication. A PKG would need its own
 separate signing, notarization and verification process.
+
+## After publishing
+
+A release isn't finished when the GitHub release is up. Copy this list into the
+release PR or issue and tick it off:
+
+- [ ] **Appcast:** after the DMG and ZIP downloads verify, push the candidate's
+  `appcast.xml` to `gh-pages` (owner-reviewed). This also moves the download site
+  to the new version.
+- [ ] **Site reference:** within about ten minutes, `https://brysonjl.github.io/remy/`
+  shows the new version and date, and `https://brysonjl.github.io/remy/download/`
+  downloads `Remy-<version>-arm64.dmg`.
+- [ ] **Site copy:** read `site/index.html` against the release. Check the hero and
+  demo claims, requirements (macOS version, Apple silicon), install steps and model
+  sizes, the Updates card (which versions update in place) and the privacy rows.
+  Fix anything stale in the docs PR.
+- [ ] **Docs PR:** `CHANGELOG.md`, the release record
+  `validation/results/<date>-release-<version>/README.md`, and version references
+  in `README.md`, `SECURITY.md`, this file and `docs/release-readiness.md`.
+- [ ] **Publish the site** after the docs PR merges, if it changed `site/`, using
+  the steps in [site/README.md](../site/README.md#publish), with the owner's OK.
+
+Windows preview releases have their own list in the
+[Windows README](../windows/README.md#release).
 
 ## Safe local regression checks
 

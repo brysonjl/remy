@@ -3,10 +3,24 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
-## Unreleased
+## 0.3.0 — 2026-12-07 (early beta prerelease)
 
-- **Opt-in update checks** for future signed releases, off by default. This
-  version itself still installs manually.
+- **Auto-paste into terminals.** Rex and other terminals now get pasted text
+  instead of a copy-only result. Terminals are recognized from a built-in list
+  or from their text area's "terminal" or "shell" label, and never receive
+  multi-line text, so a pasted newline can't run a command.
+- **Remy learns where you paste.** After a copy-only dictation, pressing ⌘V in
+  the same app within 10 seconds offers to always paste there. Manage the list
+  in Settings → General → Always paste into.
+- **No System Events permission.** Pasting uses the app's Paste menu through
+  Accessibility, then a ⌘V keystroke that follows your keyboard layout (Dvorak
+  sends ⌘V, not ⌘K). The Apple Events entitlement is gone.
+- **Opt-in in-app updates**, off by default. Updates are signed, need your
+  approval, and a background find shows as "Update available" instead of a
+  pop-up. This release installs from the DMG; later ones can arrive in place.
+
+See the [0.3.0 release record](validation/results/2026-12-07-release-0.3.0/README.md)
+for the published artifact and checks.
 
 ## 0.2.1 — 2026-11-16 (early beta prerelease)
 
