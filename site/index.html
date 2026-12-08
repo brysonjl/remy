@@ -89,6 +89,10 @@
   .meta a { white-space: nowrap; }
   .after-download { margin: 14px 0 0; font-size: 14px; color: var(--muted); min-height: 1.5em; }
   .after-download[hidden] { display: block; visibility: hidden; }
+  .other-platform { margin: 18px 0 0; font-size: 15px; color: var(--muted); }
+  .download.secondary { background: none; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); font-size: 17px; padding: 13px 20px; }
+  .download.secondary:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  aside .card .download { display: flex; width: fit-content; margin: 14px 0 12px; }
   .waiter { justify-self: center; position: relative; width: min(100%, 340px); }
   .waiter img { width: 100%; height: auto; display: block; transform-origin: 50% 90%; animation: bob 5s ease-in-out infinite; }
   @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(-1deg); } }
@@ -218,14 +222,21 @@
         <div class="actions">
           <a class="download" id="download" href="https://github.com/brysonjl/remy/releases">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>
-            Download for Mac
+            <span id="download-label">Download for Mac</span>
           </a>
           <div class="meta">
-            <span id="version">Latest release</span> · Apple silicon · macOS 14+<br>
+            <span id="version">Latest release</span><span id="platform"> · Apple silicon · macOS 14+</span><br>
             <a id="notes" href="https://github.com/brysonjl/remy/releases">Release notes</a> · <a href="https://github.com/brysonjl/remy/releases">All releases</a>
           </div>
         </div>
-        <p class="after-download" id="after-download" hidden>Order's in. Open <span class="ui" id="dmg-name">the DMG</span> from Downloads and drag Remy to Applications.</p>
+        <p class="other-platform">
+          <span id="other-windows">On Windows? <a href="#windows">Try the preview</a>.</span>
+          <span id="other-mac" hidden>On a Mac? <a id="mac-link" href="https://github.com/brysonjl/remy/releases">Download for Mac</a>.</span>
+        </p>
+        <p class="after-download" id="after-download" hidden>
+          <span id="after-mac">Order's in. Open <span class="ui" id="dmg-name">the DMG</span> from Downloads and drag Remy to Applications.</span>
+          <span id="after-windows" hidden>Order's in. Unzip it and run <span class="ui">Remy.exe</span>. If Windows says it protected your PC, click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</span>
+        </p>
       </div>
       <div class="waiter">
         <img src="assets/remy-waiter.webp" alt="Remy, a robot waiter carrying a speech bubble on a tray" width="720" height="864">
@@ -308,6 +319,34 @@
     </div>
   </section>
 
+  <section id="windows" aria-labelledby="windows-title">
+    <div class="wrap">
+      <h2 id="windows-title">Windows preview</h2>
+      <p class="lede">An early port with the Mac app's main features: hold to talk, the floating recorder, Parakeet v2 running on your PC, S1-mini or your own cleanup provider, history and recovery. So far it's been tested on one Windows 11 machine.</p>
+      <div class="install">
+        <ol class="steps">
+          <li><b>Download and unzip.</b><p>Unzip it anywhere and keep the folder together. There's no installer.</p></li>
+          <li><b>Run Remy.exe.</b><p>It isn't code-signed yet, so Windows may say it protected your PC. Click <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</p></li>
+          <li><b>Get the speech model.</b><p>The <span class="ui">Speech Model</span> page downloads Parakeet v2, about 660 MB.</p></li>
+          <li><b>Try it.</b><p>Hold <span class="ui">Ctrl+Win</span>, speak, and let go.</p></li>
+        </ol>
+        <aside>
+          <div class="card">
+            <span class="overline">Preview</span>
+            <!-- Per Windows release: update this link, the version below and the size. -->
+            <a class="download secondary" id="windows-download" href="https://github.com/brysonjl/remy/releases/download/windows-v0.1.0/Remy-Windows-0.1.0-x64.zip">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>
+              Download for Windows
+            </a>
+            <p class="meta"><span id="windows-version">Version 0.1.0 preview</span><span id="windows-platform"> · Windows 11 x64 · 95 MB</span><br>
+              <a id="windows-notes" href="https://github.com/brysonjl/remy/releases/tag/windows-v0.1.0">Release notes</a> · <a href="https://github.com/brysonjl/remy/tree/main/windows#readme">Windows README</a></p>
+            <p>Not on Windows yet: Apple's speech and cleanup models, and custom acoustic vocabulary.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <section id="docs" aria-labelledby="docs-title">
     <div class="wrap">
       <h2 id="docs-title">Docs</h2>
@@ -334,9 +373,24 @@
 
 <script src="assets/latest.js"></script>
 <script>
-  // Point the download button at the release the update feed is serving.
+  const $ = (id) => document.getElementById(id);
+
+  // Windows visitors get the Windows preview first; the Mac download moves to the secondary line.
+  const onWindows = /^win/i.test(navigator.userAgentData?.platform ?? navigator.platform ?? '');
+  if (onWindows) {
+    $('download').href = $('windows-download').href;
+    $('download-label').textContent = 'Download Windows preview';
+    $('version').textContent = $('windows-version').textContent;
+    $('platform').textContent = $('windows-platform').textContent;
+    $('notes').href = $('windows-notes').href;
+    for (const id of ['other-windows', 'after-mac']) $(id).hidden = true;
+    for (const id of ['other-mac', 'after-windows']) $(id).hidden = false;
+  }
+
+  // Point the Mac download at the release the update feed is serving.
   remyLatest('appcast.xml').then((latest) => {
     if (!latest) return;
+    if (onWindows) { $('mac-link').href = latest.dmg; return; }
     const when = latest.date ? ' · ' + latest.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     document.getElementById('download').href = latest.dmg;
     document.getElementById('version').textContent = `Version ${latest.version}${when}`;

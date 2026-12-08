@@ -3,14 +3,18 @@
 The source of [brysonjl.github.io/remy](https://brysonjl.github.io/remy/): a single
 page with the download button, install steps and links into the docs. A second page,
 [`/download/`](https://brysonjl.github.io/remy/download/), sends visitors straight
-to the latest DMG, so it works as a permanent link.
+to the latest Mac DMG, so it works as a permanent link.
 
 GitHub Pages serves the `gh-pages` branch, which also holds the Sparkle feed
 `appcast.xml`. Both pages read the version from that feed (`assets/latest.js`) and
 link to `releases/download/v<version>/Remy-<version>-arm64.dmg`. Publishing a
 release's appcast is therefore all it takes to update the site; nothing here
-changes per release. If the feed can't be read, the button links to the releases
+changes per Mac release. If the feed can't be read, the button links to the releases
 page.
+
+The Windows preview has no feed, so its download link, version and size are written
+into the `#windows` section of `index.html`; update them with each Windows release
+and publish. Visitors on Windows see that download as the main button.
 
 ## Preview
 
