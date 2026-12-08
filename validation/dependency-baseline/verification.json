@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-10-19T21:21:59.034745+00:00",
-  "lockfile_sha256": "8f72a9d408f6be83aa17962e0671f0322160407f83eacf990e8b464664cf52e1",
-  "artifact_manifest_sha256": "00d178123e30eaef6f5700a80e444d3d90789a15313f07d2089a601dc759894e",
+  "verified_at": "2026-12-08T17:33:00.726965+00:00",
+  "lockfile_sha256": "4383bccd7fc32976e1c5dbdde45b5a47244a6b279584b444ebce13c21e03ea00",
+  "artifact_manifest_sha256": "ab6b674bc99b5b72c824127e2374f958f9e212541c21b21d6ea6b6d1988a7b76",
   "scope": "Independent hashes of release ZIP bytes; does not attest extracted build-cache contents or constitute an app/runtime test.",
   "packages": [
     {
       "identity": "fluidaudio",
-      "version": "0.17.5",
-      "expected_revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
-      "checkout_revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "version": "0.18.6",
+      "expected_revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+      "checkout_revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "checkout_tracked_changes": "",
       "revision_matches": true,
       "version_matches_manifest": true,
       "artifacts": [
         {
           "target": "NemoTextProcessing",
-          "url": "https://github.com/FluidInference/text-processing-rs/releases/download/v0.3.1/NemoTextProcessing.xcframework.zip",
-          "expected_sha256": "5fa8c10d4ec26c1bb2413125f351a7222a4c68a23b74476680fbada7e26fc6aa",
-          "actual_sha256": "5fa8c10d4ec26c1bb2413125f351a7222a4c68a23b74476680fbada7e26fc6aa",
+          "url": "https://github.com/FluidInference/text-processing-rs/releases/download/v0.3.4/NemoTextProcessing.xcframework.zip",
+          "expected_sha256": "fdfebc5ce0938624435aa217d5425394f0b946cc0dd47bd01b66917e671be851",
+          "actual_sha256": "fdfebc5ce0938624435aa217d5425394f0b946cc0dd47bd01b66917e671be851",
           "archive_path": ".local/dependency-archives/fluidaudio/NemoTextProcessing.xcframework.zip",
-          "size_bytes": 87267919,
-          "downloaded_by_verifier": false,
+          "size_bytes": 94038838,
+          "downloaded_by_verifier": true,
           "sha256_matches": true
         }
       ]
@@ -42,7 +42,7 @@
           "actual_sha256": "636709d4a7b49ac7f2ed6dc8a4de3f278c257cac7248fe40d6a513f671e4bff4",
           "archive_path": ".local/dependency-archives/llama.swift/llama-b10549-xcframework.zip",
           "size_bytes": 79011953,
-          "downloaded_by_verifier": false,
+          "downloaded_by_verifier": true,
           "sha256_matches": true
         }
       ]
@@ -63,7 +63,7 @@
           "actual_sha256": "8d5fb41d960b43f4a68aa14126bf62b098544ec8d191cdcc73eb14e63a8e7606",
           "archive_path": ".local/dependency-archives/sparkle/Sparkle-for-Swift-Package-Manager.zip",
           "size_bytes": 11577555,
-          "downloaded_by_verifier": false,
+          "downloaded_by_verifier": true,
           "sha256_matches": true
         }
       ]

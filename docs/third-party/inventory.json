@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-11-05",
+  "reviewed_on": "2026-12-08",
   "status": "Exact pinned source notices plus native artifact observations, checksum-verified locked-crate notice superset and byte-matched font attribution; final release gates recorded separately.",
   "package_pins": [
     {
@@ -8,8 +8,8 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/FluidInference/FluidAudio.git",
       "state": {
-        "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
-        "version": "0.17.5"
+        "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+        "version": "0.18.6"
       }
     },
     {
@@ -35,8 +35,8 @@
     {
       "component": "fluidaudio",
       "path": "docs/third-party/FluidAudio/LICENSE",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/LICENSE",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/LICENSE",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
@@ -56,37 +56,65 @@
     {
       "component": "fluidaudio-supplied-notice",
       "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/JapaneseG2P-LICENSE.md",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/ThirdPartyLicenses/JapaneseG2P-LICENSE.md",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/JapaneseG2P-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "cb82031f608b056ffb378073d15fd840e070a1dd3063f8975556f9536d447103"
     },
     {
       "component": "fluidaudio-supplied-notice",
       "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/KokoroAneSpanishFrenchG2P-LICENSE.md",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/ThirdPartyLicenses/KokoroAneSpanishFrenchG2P-LICENSE.md",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/KokoroAneSpanishFrenchG2P-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "82b80894661fb61209fc39f91bb50b2ed5d0c8628f9d1460ccc853b8bcf12043"
     },
     {
       "component": "fluidaudio-supplied-notice",
       "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/NemoTextProcessing-LICENSE.md",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/ThirdPartyLicenses/NemoTextProcessing-LICENSE.md",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/NemoTextProcessing-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "300a31d86c7c5d809f0adc00ef7d35259226acc7e412b9767cd3029a3395c50e"
     },
     {
       "component": "fluidaudio-supplied-notice",
       "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/fastcluster-LICENSE.md",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/ThirdPartyLicenses/fastcluster-LICENSE.md",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/fastcluster-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "67594dbe4a7477719c8160373e7767c2c319ef966a6042f76846a18af02cde0a"
     },
     {
       "component": "fluidaudio-supplied-notice",
       "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/vbx-LICENSE.md",
-      "source": "https://github.com/FluidInference/FluidAudio/blob/0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7/ThirdPartyLicenses/vbx-LICENSE.md",
-      "revision": "0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/vbx-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
       "sha256": "08e57fdb5187c816e937916f1e176aadb400ca76f4b3b493d69730ec8f10dd80"
+    },
+    {
+      "component": "fluidaudio-supplied-notice",
+      "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/KokoroANE-v3/NOTICE",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/KokoroANE-v3/NOTICE",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+      "sha256": "bd1d8a43ff19e060124063c53f9dcd315e4766a745157d87a51e67d9a0efd8e4"
+    },
+    {
+      "component": "fluidaudio-supplied-notice",
+      "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/KokoroANE-v3/conversion-LICENSE",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/KokoroANE-v3/conversion-LICENSE",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+      "sha256": "f29080b0389b53eb15c81fd882c3c71dcbf92b99c5d94ea51df9d7d877fd9fe4"
+    },
+    {
+      "component": "fluidaudio-supplied-notice",
+      "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/KokoroANE-v3/mattmireles-LICENSE",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/KokoroANE-v3/mattmireles-LICENSE",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "component": "fluidaudio-supplied-notice",
+      "path": "docs/third-party/FluidAudio/ThirdPartyLicenses/LuxTtsEnglishG2P-LICENSE.md",
+      "source": "https://github.com/FluidInference/FluidAudio/blob/c95fd7a2b744a70d6c58631093d5b6f8eabc81cd/ThirdPartyLicenses/LuxTtsEnglishG2P-LICENSE.md",
+      "revision": "c95fd7a2b744a70d6c58631093d5b6f8eabc81cd",
+      "sha256": "fcc64d3ff0d8925bf5afbfd55d188b50db6ecbe2fd908b432638c403c0a9688c"
     },
     {
       "component": "llama.cpp",
@@ -98,22 +126,22 @@
     {
       "component": "NemoTextProcessing",
       "path": "docs/third-party/NemoTextProcessing/LICENSE",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.1/LICENSE",
-      "revision": "v0.3.1",
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.4/LICENSE",
+      "revision": "v0.3.4",
       "sha256": "ac84752611bfcb8e2f472b17f9cb18f5321c9a75c2a5445b766725b1de67790b"
     },
     {
       "component": "NemoTextProcessing",
       "path": "docs/third-party/NemoTextProcessing/NOTICE",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.1/NOTICE",
-      "revision": "v0.3.1",
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.4/NOTICE",
+      "revision": "v0.3.4",
       "sha256": "886143044515319a91f4447f9b447bb89089b4c9af847300f4b8de830c805852"
     },
     {
       "component": "NemoTextProcessing",
       "path": "docs/third-party/NemoTextProcessing/THIRD-PARTY-LICENSES.md",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.1/THIRD-PARTY-LICENSES.md",
-      "revision": "v0.3.1",
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/v0.3.4/THIRD-PARTY-LICENSES.md",
+      "revision": "v0.3.4",
       "sha256": "14d21dbb0deb74aa7775f5803c36609aa6ef0c38c94fb03dbc95efb3645f7678"
     },
     {
@@ -147,29 +175,29 @@
     {
       "component": "nemo-build-input",
       "path": "docs/third-party/NemoTextProcessing/source-review/Cargo.lock",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527/Cargo.lock",
-      "revision": "46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527",
-      "sha256": "b4eb31d0f16867f174dddfd7aa4883fbd94906273545d527e81a721a4b4396f1"
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/2e0856474b82fd0a8b6f8d1820639b999331c7fe/Cargo.lock",
+      "revision": "2e0856474b82fd0a8b6f8d1820639b999331c7fe",
+      "sha256": "ce39a1ce7bc5dd5dc66019b7d26d2c932d0994d32b55c3c1ea9680bd70ffde7b"
     },
     {
       "component": "nemo-build-input",
       "path": "docs/third-party/NemoTextProcessing/source-review/Cargo.toml",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527/Cargo.toml",
-      "revision": "46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527",
-      "sha256": "f4e5ff5b07d05ba431d69c320b4c750f157bc70edfa6737e2cae0457d92e6ac8"
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/2e0856474b82fd0a8b6f8d1820639b999331c7fe/Cargo.toml",
+      "revision": "2e0856474b82fd0a8b6f8d1820639b999331c7fe",
+      "sha256": "d442afd2aedeb56b3a80a7d2f0a828d0b82a98a5fb345a4397aac953875399f8"
     },
     {
       "component": "nemo-build-input",
       "path": "docs/third-party/NemoTextProcessing/source-review/build-xcframework.sh",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527/build-xcframework.sh",
-      "revision": "46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527",
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/2e0856474b82fd0a8b6f8d1820639b999331c7fe/build-xcframework.sh",
+      "revision": "2e0856474b82fd0a8b6f8d1820639b999331c7fe",
       "sha256": "520bc0004cc7320a62555e0c6841a4ec91058994837f557a7ca30ecf19892c63"
     },
     {
       "component": "nemo-build-input",
       "path": "docs/third-party/NemoTextProcessing/source-review/.github/workflows/xcframework.yml",
-      "source": "https://github.com/FluidInference/text-processing-rs/blob/46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527/.github/workflows/xcframework.yml",
-      "revision": "46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527",
+      "source": "https://github.com/FluidInference/text-processing-rs/blob/2e0856474b82fd0a8b6f8d1820639b999331c7fe/.github/workflows/xcframework.yml",
+      "revision": "2e0856474b82fd0a8b6f8d1820639b999331c7fe",
       "sha256": "5f8aed4eb515d38b18a8d633648a3855ad41e80ed5f499d7f009368b9056c515"
     },
     {
@@ -590,6 +618,22 @@
       "revision": "0.14.0",
       "sha256": "7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545",
       "crate_sha256": "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
+    },
+    {
+      "component": "rust-crate-js-sys",
+      "path": "docs/third-party/NemoTextProcessing/crates/js-sys-0.3.103/LICENSE-APACHE",
+      "source": "https://static.crates.io/crates/js-sys/js-sys-0.3.103.crate",
+      "revision": "0.3.103",
+      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "crate_sha256": "53b44bfcdb3f8d5837a46dae1ca9660a837176eee74a28b229bc626816589102"
+    },
+    {
+      "component": "rust-crate-js-sys",
+      "path": "docs/third-party/NemoTextProcessing/crates/js-sys-0.3.103/LICENSE-MIT",
+      "source": "https://static.crates.io/crates/js-sys/js-sys-0.3.103.crate",
+      "revision": "0.3.103",
+      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397",
+      "crate_sha256": "53b44bfcdb3f8d5837a46dae1ca9660a837176eee74a28b229bc626816589102"
     },
     {
       "component": "rust-crate-lazy_static",
@@ -1442,38 +1486,38 @@
     {
       "component": "rust-standard-library",
       "path": "docs/third-party/NemoTextProcessing/rust-runtime/LICENSE-APACHE",
-      "source": "https://github.com/rust-lang/rust/blob/48a229ceaefd4985c50990b14116b6d856af0985/LICENSE-APACHE",
-      "revision": "48a229ceaefd4985c50990b14116b6d856af0985",
+      "source": "https://github.com/rust-lang/rust/blob/0ef1bc386059596dada8fb65b50425aab2ea637a/LICENSE-APACHE",
+      "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
       "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
       "component": "rust-standard-library",
       "path": "docs/third-party/NemoTextProcessing/rust-runtime/LICENSE-MIT",
-      "source": "https://github.com/rust-lang/rust/blob/48a229ceaefd4985c50990b14116b6d856af0985/LICENSE-MIT",
-      "revision": "48a229ceaefd4985c50990b14116b6d856af0985",
+      "source": "https://github.com/rust-lang/rust/blob/0ef1bc386059596dada8fb65b50425aab2ea637a/LICENSE-MIT",
+      "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
       "sha256": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1"
     },
     {
       "component": "rust-standard-library",
       "path": "docs/third-party/NemoTextProcessing/rust-runtime/COPYRIGHT",
-      "source": "https://github.com/rust-lang/rust/blob/48a229ceaefd4985c50990b14116b6d856af0985/COPYRIGHT",
-      "revision": "48a229ceaefd4985c50990b14116b6d856af0985",
+      "source": "https://github.com/rust-lang/rust/blob/0ef1bc386059596dada8fb65b50425aab2ea637a/COPYRIGHT",
+      "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
       "sha256": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af"
     },
     {
       "component": "rust-standard-library",
       "path": "docs/third-party/NemoTextProcessing/rust-runtime/library/compiler-builtins/LICENSE.txt",
-      "source": "https://github.com/rust-lang/rust/blob/48a229ceaefd4985c50990b14116b6d856af0985/library/compiler-builtins/LICENSE.txt",
-      "revision": "48a229ceaefd4985c50990b14116b6d856af0985",
+      "source": "https://github.com/rust-lang/rust/blob/0ef1bc386059596dada8fb65b50425aab2ea637a/library/compiler-builtins/LICENSE.txt",
+      "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
       "sha256": "ab6eec6caf0fa5775e411c7a8bc6a45c4ef2956b0980b157ab74fc5cd62a928b"
     },
     {
       "component": "rust-standard-library",
       "path": "docs/third-party/NemoTextProcessing/rust-runtime/COPYRIGHT-library.html",
-      "source": "https://static.rust-lang.org/dist/rustc-1.98.1-aarch64-apple-darwin.tar.xz",
-      "revision": "1.98.1",
-      "sha256": "68129500b616d5838629e68f55ff3aed5e096dacf60ce9eb41bbe599a563afa6",
-      "archive_sha256": "738e3f60114b20550fcf4f8a57c9cea0544239f214709f45594ff3fde327f577",
+      "source": "https://static.rust-lang.org/dist/rustc-1.100.0-aarch64-apple-darwin.tar.xz",
+      "revision": "1.100.0",
+      "sha256": "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799",
+      "archive_sha256": "3fcd7f1709f62dda58bf4db2dcfd630a451e750aadaaa551a21cc4a627a37b4c",
       "scope": "Complete upstream generated standard-library copyright bundle, not the larger compiler/toolchain bundle."
     },
     {
@@ -1559,11 +1603,18 @@
       "source": "https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/README.md",
       "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
       "sha256": "1ab64a26fcb3b461423b89a433a8c858f1bf8d4086f979cbb3ff878d47cf20e9"
+    },
+    {
+      "component": "model-review-FluidInference/cohere-transcribe-2.0-nano-coreml",
+      "path": "docs/third-party/models/reviewed-options/FluidInference--cohere-transcribe-2.0-nano-coreml/README.md",
+      "source": "https://huggingface.co/FluidInference/cohere-transcribe-2.0-nano-coreml/resolve/e662d2c9cf781c4a6303f023d99999e8acfcbe87/README.md",
+      "revision": "e662d2c9cf781c4a6303f023d99999e8acfcbe87",
+      "sha256": "5f49e0a9d12e87d85dbb19649b8000267bba36b99313edbf4427abd309fa7ac2"
     }
   ],
   "open_release_gates": [
     "Reconcile final signed app resources and embedded notices with this inventory; dependency-input hashes do not attest final signed bytes.",
-    "Resolve unused FluidAudio LuxTTS resources and compiled G2P rule provenance. Exact SDK docs describe espeak-derived data and behavior; no conclusion about license violation is asserted. Data omission alone does not settle compiled-code provenance.",
+    "Resolve unused FluidAudio LuxTTS resources. FluidAudio 0.18.6's retained LuxTtsEnglishG2P notice states its lexicon and aux data are espeak-ng output (GPL-3.0-or-later) with CC-BY-SA-4.0 word keys, and that LuxTtsG2p.swift contains no espeak-ng code. Remy does not use LuxTTS; the package's TTS trait gates those resources, so confirm they are absent from the signed app or review their terms. No conclusion about license violation is asserted.",
     "If exposing optional speech models in a binary release, resolve conflicting source model-card licenses and tie license snapshots to immutable downloader revisions/checksums. See docs/engineering/model-release-policy.md.",
     "Only a reviewed current-tree source snapshot avoids earlier omitted audio in Git history; a history-bearing public repository requires separate history publication review."
   ],
@@ -1590,15 +1641,15 @@
     }
   ],
   "native_source_revisions": {
-    "nemo": "46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527",
+    "nemo": "2e0856474b82fd0a8b6f8d1820639b999331c7fe",
     "llama": "b2e5e9b28b2484fbf94b543432ece638996a8b97"
   },
   "native_artifacts": [
     {
       "component": "NemoTextProcessing",
       "path": "app/.build/SourcePackages/artifacts/fluidaudio/NemoTextProcessing/NemoTextProcessing.xcframework/macos-arm64_x86_64/libtext_processing_rs.a",
-      "sha256": "59688dbc67453e3d73b5c61274cce4f98a9ad87aea4faff8db36b1d259662490",
-      "arm64_sha256": "1e15a07ec12970ab619252e951acd827e22ffb95770c7d6f8370ecb6a20b2279",
+      "sha256": "deba4a39feb923ba7732dc1e76c8abbf40da4de83e4a1b3c4fd63fea9c22ee62",
+      "arm64_sha256": "b97126ea4dcd08032d05d8c8c1c4fcf9072b44b421a8156b5c7293483c9f190e",
       "scope": "Dependency input; signing/linking may change final app bytes."
     },
     {
@@ -1610,11 +1661,11 @@
     }
   ],
   "rust_runtime": {
-    "version": "1.98.1",
-    "revision": "48a229ceaefd4985c50990b14116b6d856af0985",
+    "version": "1.100.0",
+    "revision": "0ef1bc386059596dada8fb65b50425aab2ea637a",
     "evidence": "Compiler version and /rustc source revision strings in the inspected NeMo arm64 archive.",
     "copyright_bundle": "docs/third-party/NemoTextProcessing/rust-runtime/COPYRIGHT-library.html",
-    "archive_sha256": "738e3f60114b20550fcf4f8a57c9cea0544239f214709f45594ff3fde327f577"
+    "archive_sha256": "3fcd7f1709f62dda58bf4db2dcfd630a451e750aadaaa551a21cc4a627a37b4c"
   },
   "binary_observations": {
     "nemo_embedded_crate_versions": [

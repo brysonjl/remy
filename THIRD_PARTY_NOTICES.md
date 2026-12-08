@@ -18,22 +18,24 @@ does not claim a reproducible upstream binary build or legal clearance.
 
 | Component | Exact version/revision | License and retained material |
 | --- | --- | --- |
-| FluidAudio | 0.17.5 / `0b1f46289fe27d95b5e66ad8be46e64f5ee02ae7` | [Apache-2.0](docs/third-party/FluidAudio/LICENSE); all five supplied [third-party notice files](docs/third-party/FluidAudio/ThirdPartyLicenses/) retained |
+| FluidAudio | 0.18.6 / `c95fd7a2b744a70d6c58631093d5b6f8eabc81cd` | [Apache-2.0](docs/third-party/FluidAudio/LICENSE); all supplied [third-party notice files](docs/third-party/FluidAudio/ThirdPartyLicenses/) retained |
 | llama.swift | 2.10549.0 / `716419d4d7aa542fce301e809cde7234c68ddbc6` | [MIT, Copyright 2025 Mattt](docs/third-party/llama.swift/LICENSE.md) |
 | llama.cpp native framework | b10549 | [MIT, Copyright 2023–2026 The ggml authors](docs/third-party/llama.cpp/LICENSE); complete supplied vendor notice set and embedded image/audio/hash/subprocess license comments retained |
 | Sparkle | 2.9.6 / `ac2def288cbff5cfc7df3ffef6abdf45b72bcb0a` | [Complete upstream LICENSE](docs/third-party/Sparkle/LICENSE), including MIT and external BSD-style/zlib notices; retained even though updating is disabled |
-| NemoTextProcessing / text-processing-rs | Native artifact v0.3.1 | [Apache-2.0](docs/third-party/NemoTextProcessing/LICENSE), [NOTICE](docs/third-party/NemoTextProcessing/NOTICE), and [third-party summary](docs/third-party/NemoTextProcessing/THIRD-PARTY-LICENSES.md) |
+| NemoTextProcessing / text-processing-rs | Native artifact v0.3.4 | [Apache-2.0](docs/third-party/NemoTextProcessing/LICENSE), [NOTICE](docs/third-party/NemoTextProcessing/NOTICE), and [third-party summary](docs/third-party/NemoTextProcessing/THIRD-PARTY-LICENSES.md) |
 
 The FluidAudio notices include fastcluster (BSD-style), VBx (Apache-2.0), Japanese
-and Spanish/French text frontends with their component terms, and the NeMo engine.
+and Spanish/French text frontends with their component terms, the NeMo engine,
+the Kokoro ANE-v3 generator (Apache-2.0), and the LuxTTS English G2P data, which
+FluidAudio documents as espeak-ng-derived (GPL-3.0-or-later) and CC-BY-SA-4.0.
 Retaining the package-supplied notices conservatively does not assert that every
 optional FluidAudio feature or model ships in Remy. Review actual resources and
 linked code to determine precise scope.
 
 FluidAudio's supplied NeMo summary mentions v0.3.0, while the exact pinned package
-manifest downloads v0.3.1. Both the unmodified package summary and additional
-v0.3.1 source notices are retained; do not silently edit upstream notice text.
-The v0.3.1 summary is supplemented by complete notices from all 67 checksum-verified
+manifest downloads v0.3.4. Both the unmodified package summary and additional
+v0.3.4 source notices are retained; do not silently edit upstream notice text.
+The v0.3.4 summary is supplemented by complete notices from all 68 checksum-verified
 registry crates in its release lockfile, plus the embedded Rust standard library's
 complete generated copyright bundle. See the native review for inclusion scope
 and build-provenance limits.
