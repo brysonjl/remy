@@ -32,8 +32,6 @@ custom acoustic vocabulary and input-source switching.
 To make the release zip (runs the tests first):
 `powershell -ExecutionPolicy Bypass -File windows/scripts/package-release.ps1`.
 It writes `windows/out/release/Remy-Windows-<version>-x64.zip` and a `.sha256` file.
-After publishing a release, update its link in the root README and in the `#windows`
-section of `site/index.html` (see [site/README.md](../site/README.md)).
 
 To build and run by hand:
 
@@ -49,6 +47,22 @@ windows/out/Remy/Remy.exe --show
 
 Tests that need the real models skip themselves unless the models are in
 `windows/spike/.cache/` (see [spike/RESULTS.md](spike/RESULTS.md)).
+
+## Release
+
+Publish the zip as a GitHub prerelease tagged `windows-v<version>`. The download
+site can't detect Windows releases, so after publishing, tick off:
+
+- [ ] **Site reference:** in the `#windows` section of `site/index.html`, update the
+  download link, version and size (the comment there marks them). Windows visitors
+  get this link as the site's main button.
+- [ ] **README reference:** update the Windows download and release-notes links in
+  the root `README.md`, and the link under [Download](#download) above.
+- [ ] **Site copy:** reread the Windows section's steps, model size, tested Windows
+  version and "Not on Windows yet" line against the release.
+- [ ] **Publish the site** after that PR merges, using the steps in
+  [site/README.md](../site/README.md#publish), with the owner's OK, then check that
+  `https://brysonjl.github.io/remy/#windows` downloads the new zip.
 
 ## Layout
 

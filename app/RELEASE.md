@@ -155,6 +155,30 @@ Per [AGENTS.md](AGENTS.md), a DMG must be notarized, stapled and validated befor
 publication. If any check fails, stop release publication. A PKG would need its own
 separate signing, notarization and verification process.
 
+## After publishing
+
+A release isn't finished when the GitHub release is up. Copy this list into the
+release PR or issue and tick it off:
+
+- [ ] **Appcast:** after the DMG and ZIP downloads verify, push the candidate's
+  `appcast.xml` to `gh-pages` (owner-reviewed). This also moves the download site
+  to the new version.
+- [ ] **Site reference:** within about ten minutes, `https://brysonjl.github.io/remy/`
+  shows the new version and date, and `https://brysonjl.github.io/remy/download/`
+  downloads `Remy-<version>-arm64.dmg`.
+- [ ] **Site copy:** read `site/index.html` against the release. Check the hero and
+  demo claims, requirements (macOS version, Apple silicon), install steps and model
+  sizes, the Updates card (which versions update in place) and the privacy rows.
+  Fix anything stale in the docs PR.
+- [ ] **Docs PR:** `CHANGELOG.md`, the release record
+  `validation/results/<date>-release-<version>/README.md`, and version references
+  in `README.md`, `SECURITY.md`, this file and `docs/release-readiness.md`.
+- [ ] **Publish the site** after the docs PR merges, if it changed `site/`, using
+  the steps in [site/README.md](../site/README.md#publish), with the owner's OK.
+
+Windows preview releases have their own list in the
+[Windows README](../windows/README.md#release).
+
 ## Safe local regression checks
 
 From the repository root:

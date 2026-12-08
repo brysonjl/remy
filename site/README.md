@@ -45,3 +45,6 @@ git worktree remove .local/gh-pages
 ```
 
 To remove a file from the site, also delete it from `gh-pages` by hand.
+
+Releases: see the "After publishing" checklist in [app/RELEASE.md](../app/RELEASE.md#after-publishing)
+and the Release checklist in [windows/README.md](../windows/README.md#release).
