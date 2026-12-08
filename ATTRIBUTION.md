@@ -23,7 +23,7 @@ A binary distribution must include complete notices generated from the exact fil
 See [third-party notices](THIRD_PARTY_NOTICES.md) and the
 [revision/hash inventory](docs/third-party/inventory.json) for verbatim notices
 retained from exact pinned packages and selected model/native artifact sources.
-FluidAudio 0.17.5 is Apache-2.0, including the actual linked pinned checkout; its
+FluidAudio 0.18.6 is Apache-2.0, including the actual linked pinned checkout; its
 license is not MIT. Sparkle's complete notice includes external components in
 addition to its top-level MIT-style terms.
 

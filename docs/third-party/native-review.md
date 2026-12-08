@@ -1,19 +1,19 @@
 # Native dependency notice review
 
-Reviewed 2026-11-05. This records concrete observations of pinned dependency
+Reviewed 2026-11-05; NeMo and Rust runtime re-reviewed 2026-12-08 for FluidAudio 0.18.6. This records concrete observations of pinned dependency
 inputs, rather than a claim of reproducible upstream binary builds. The
 [inventory](inventory.json) records source revisions, retained-file hashes,
 native input hashes and arm64-slice hashes. Verify again when package pins change.
 
 ## NeMo engine and Rust runtime
 
-The exact FluidAudio package pins NemoTextProcessing v0.3.1. Its source tag
-resolves to `46ebddcea5e1ff673c2cb5256a1b6b0e6c4ff527`; its Cargo package version
-still says 0.3.0. The release build script enables `ffi,fst-engine` for arm64 and
+The exact FluidAudio package pins NemoTextProcessing v0.3.4. Its source tag
+resolves to `2e0856474b82fd0a8b6f8d1820639b999331c7fe`; its Cargo package version
+is 0.3.4. The release build script enables `ffi,fst-engine` for arm64 and
 other Apple targets. Its unmodified Cargo.lock, manifest and build script are
 retained under `NemoTextProcessing/source-review/`.
 
-All **67 registry crates** from that lockfile were downloaded from crates.io and
+All **68 registry crates** from that lockfile were downloaded from crates.io and
 each compressed crate SHA256 verified against the lock. Full included license,
 notice, copyright and author files are retained under `NemoTextProcessing/crates/`;
 [crates.json](NemoTextProcessing/crates.json) records metadata and paths. The set
@@ -29,15 +29,15 @@ this release lockfile. These positive matches support version provenance but do
 not establish a complete dependency graph from strings alone. The supplier
 script does not use `--locked`; this review does not claim to reproduce its build.
 
-The archive also identifies **rustc 1.98.1**, source revision
-`48a229ceaefd4985c50990b14116b6d856af0985`. The retained
+The archive also identifies **rustc 1.100.0**, source revision
+`0ef1bc386059596dada8fb65b50425aab2ea637a`. The retained
 [runtime copyright bundle](NemoTextProcessing/rust-runtime/COPYRIGHT-library.html)
 is the complete generated standard-library notice set extracted from the
 SHA256-verified official Rust compiler release archive. It covers library
 components separately from compiler-only material. The exact Rust MIT/Apache
 texts, copyright statement and compiler-builtins license are also retained.
 
-The NeMo v0.3.1 LICENSE, NOTICE and third-party summary preserve the NVIDIA NeMo
+The NeMo v0.3.4 LICENSE, NOTICE and third-party summary preserve the NVIDIA NeMo
 FST grammar provenance and required notices. No grammar weights or Rust source
 packages are bundled here; this folder contains notice texts and small build-input
 records, not downloaded model weights.

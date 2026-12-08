@@ -423,6 +423,27 @@
     "scope": "Conservative complete upstream Cargo.lock registry set, including dev/wasm/other-platform dependencies; not all are linked into arm64."
   },
   {
+    "name": "js-sys",
+    "version": "0.3.103",
+    "crate_url": "https://static.crates.io/crates/js-sys/js-sys-0.3.103.crate",
+    "crate_sha256": "53b44bfcdb3f8d5837a46dae1ca9660a837176eee74a28b229bc626816589102",
+    "license": "MIT OR Apache-2.0",
+    "license_file": null,
+    "repository": "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys",
+    "authors": [
+      "The wasm-bindgen Developers"
+    ],
+    "notice_files": [
+      "LICENSE-APACHE",
+      "LICENSE-MIT"
+    ],
+    "retained_notice_paths": [
+      "docs/third-party/NemoTextProcessing/crates/js-sys-0.3.103/LICENSE-APACHE",
+      "docs/third-party/NemoTextProcessing/crates/js-sys-0.3.103/LICENSE-MIT"
+    ],
+    "scope": "Conservative complete upstream Cargo.lock registry set, including dev/wasm/other-platform dependencies; not all are linked into arm64."
+  },
+  {
     "name": "lazy_static",
     "version": "1.5.0",
     "crate_url": "https://static.crates.io/crates/lazy_static/lazy_static-1.5.0.crate",

@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = ROOT / 'app/Dictate Anywhere.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved'
-EXPECTED_LOCK_SHA256 = '8f72a9d408f6be83aa17962e0671f0322160407f83eacf990e8b464664cf52e1'
+EXPECTED_LOCK_SHA256 = '4383bccd7fc32976e1c5dbdde45b5a47244a6b279584b444ebce13c21e03ea00'
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--toolchain', action='store_true')
 a = p.parse_args()
