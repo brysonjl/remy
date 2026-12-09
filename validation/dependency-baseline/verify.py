@@ -46,18 +46,21 @@ for package in manifest['packages']:
            'version_matches_manifest': pin['state']['version'] == package['version'], 'artifacts': []}
     for artifact in package['artifacts']:
         filename = Path(urlparse(artifact['url']).path).name
-        candidates = [path for root in cache_roots if root.exists() for path in root.rglob(filename) if path.is_file()]
+        # Release file names often omit the version, so a cache can hold an
+        # older pin's archive under the same name. Prefer a matching hash.
+        candidates = [(path, digest(path)) for root in cache_roots if root.exists()
+                      for path in root.rglob(filename) if path.is_file()]
+        candidates.sort(key=lambda item: item[1] != artifact['sha256'])
         downloaded = False
-        if not candidates and a.download_missing:
+        if not any(actual == artifact['sha256'] for _, actual in candidates) and a.download_missing:
             destination = ROOT / '.local/dependency-archives' / identity / filename
             destination.parent.mkdir(parents=True, exist_ok=True)
             partial = destination.with_suffix(destination.suffix + '.partial')
             subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error', '--retry', '2', '--output', str(partial), artifact['url']], check=True)
             partial.replace(destination)
-            candidates = [destination]
+            candidates = [(destination, digest(destination))]
             downloaded = True
-        archive = candidates[0] if candidates else None
-        actual = digest(archive) if archive else None
+        archive, actual = candidates[0] if candidates else (None, None)
         row['artifacts'].append({'target': artifact['target'], 'url': artifact['url'],
                                  'expected_sha256': artifact['sha256'], 'actual_sha256': actual,
                                  'archive_path': str(archive.relative_to(ROOT)) if archive and archive.is_relative_to(ROOT) else str(archive) if archive else None,
