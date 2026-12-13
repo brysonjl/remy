@@ -273,7 +273,21 @@ final class HotkeyService {
                 }
             }
         }
-        return shouldConsumeEvent
+        guard !shouldConsumeEvent, type == .keyDown else { return shouldConsumeEvent }
+
+        // Macros may supply generic modifiers without their left/right flags.
+        // Only fall back when exactly one recording or transform shortcut fits.
+        let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
+        var candidate: HotkeyBinding?
+        for binding in bindings where binding.keyCode == keyCode {
+            let modifiers = Settings.hotkeyModifiers(from: event.flags)
+            guard matchesWithMissingSides(event: modifiers, target: binding.modifiers) else { continue }
+            guard candidate == nil else { return false }
+            candidate = binding
+        }
+        guard let candidate else { return false }
+        handleKeyPress(event, binding: candidate)
+        return true
     }
 
     private func handleCancellationEvent(type: CGEventType, event: CGEvent) -> Bool {
@@ -391,23 +405,35 @@ final class HotkeyService {
         )
         guard modifiersMatch || (type == .keyUp && isActive) else { return false }
 
-        switch type {
-        case .keyDown:
-            let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat)
-            guard isRepeat == 0, !isActive else { return true }
-            activeBindingIDs.insert(bindingID)
-            enqueueGesture(binding, isDown: true)
-            return true
-
-        case .keyUp:
-            guard isActive else { return modifiersMatch }
+        if type == .keyDown {
+            handleKeyPress(event, binding: binding)
+        } else if isActive {
             activeBindingIDs.remove(bindingID)
             enqueueGesture(binding, isDown: false)
-            return true
-
-        default:
-            return false
         }
+        return true
+    }
+
+    private func handleKeyPress(_ event: CGEvent, binding: HotkeyBinding) {
+        guard event.getIntegerValueField(.keyboardEventAutorepeat) == 0,
+              activeBindingIDs.insert(binding.id).inserted else { return }
+        enqueueGesture(binding, isDown: true)
+    }
+
+    private func matchesWithMissingSides(event: HotkeyModifiers, target: HotkeyModifiers) -> Bool {
+        let groups = Settings.deviceIndependentModifiers(from: event)
+        guard groups == Settings.deviceIndependentModifiers(from: target) else { return false }
+        let sides: [HotkeyModifiers] = [
+            [.leftCommand, .rightCommand], [.leftControl, .rightControl],
+            [.leftOption, .rightOption], [.leftShift, .rightShift],
+        ]
+        for pair in sides {
+            let required = target.intersection(pair)
+            if required.isEmpty || event.isSuperset(of: required) { continue }
+            // A generic flag cannot establish a two-sided chord or contradict a known side.
+            if required == pair || !event.intersection(pair).isEmpty { return false }
+        }
+        return true
     }
 
     private func handleModifierOnlyEvent(type: CGEventType, event: CGEvent, binding: HotkeyBinding) {
