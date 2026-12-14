@@ -41,7 +41,7 @@ public partial class TranscriptCleanupPage
         var list = new StackPanel();
         var (spellHost, spellBox) = Input("Heard as (comma-separated)…", width: 220, automationName: "Spellings to correct");
         var (termHost, termBox) = Input("Correct spelling…", width: 180, automationName: "Correct spelling");
-        var arrow = Icon("→");
+        var arrow = Icon("\uE72A", 12); // Segoe Fluent "Forward"; the icon font has no U+2192
         arrow.Margin = new Thickness(10, 0, 10, 0);
         var save = Btn("Add", () => { });
         var cancel = Btn("Cancel", () => { });
