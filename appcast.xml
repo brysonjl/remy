@@ -4,13 +4,13 @@
     <title>Remy</title>
     <link>https://brysonjl.github.io/remy/appcast.xml</link>
     <item>
-      <title>Remy 0.4.1</title>
-      <sparkle:version>9</sparkle:version>
-      <sparkle:shortVersionString>0.4.1</sparkle:shortVersionString>
+      <title>Remy 0.4.2</title>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>0.4.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>https://github.com/brysonjl/remy/releases/tag/v0.4.1</sparkle:releaseNotesLink>
-      <pubDate>Mon, 14 Dec 2026 18:00:48 +0000</pubDate>
-      <enclosure url="https://github.com/brysonjl/remy/releases/download/v0.4.1/Remy-0.4.1-arm64.zip" length="24778204" type="application/octet-stream" sparkle:edSignature="zsm5eUCPHi9hz75MYS1xR/MoE9a+pAwkW6vzo7xy+KjRrP64fv05AVMW/t0N64Vu8BznHzfbePT1PSiHYvQVDw==" />
+      <sparkle:releaseNotesLink>https://github.com/brysonjl/remy/releases/tag/v0.4.2</sparkle:releaseNotesLink>
+      <pubDate>Mon, 14 Dec 2026 21:06:40 +0000</pubDate>
+      <enclosure url="https://github.com/brysonjl/remy/releases/download/v0.4.2/Remy-0.4.2-arm64.zip" length="24780071" type="application/octet-stream" sparkle:edSignature="HiaRGHqFkJ9XOZGR2Lms7RAU7MG/4IvroJS/5q90M/dHV145u4iuNDBKcMfMwtQcYvuZxFUxQcp/j8wTCDQgAQ==" />
     </item>
   </channel>
 </rss>
