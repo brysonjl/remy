@@ -3,6 +3,19 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## 0.4.2 — 2026-12-14 (early beta prerelease)
+
+- **Shortcuts work from keyboard macros.** A shortcut recorded on a keyboard
+  keeps which side's modifiers were pressed, such as left Control + left
+  Command + M. Macro keys and automation tools that send the same keys without
+  that left/right detail were ignored. Remy now accepts such a press when
+  exactly one dictation or transform shortcut fits. Shortcuts that need both
+  sides of a modifier, or that differ only by side, still need the real keys
+  (PR #28, from @houllette).
+
+See the [0.4.2 release record](validation/results/2026-12-14-release-0.4.2/README.md)
+for the published artifact and checks.
+
 ## 0.4.1 — 2026-12-14 (early beta prerelease)
 
 - **Parakeet v3 and Ultra stay installed.** After a relaunch, Remy could show
