@@ -6,6 +6,12 @@ using Xunit;
 
 namespace Remy.Core.Tests.Foundation;
 
+/// <summary>Tests that swap process-wide state (RemyPaths.OverrideRoot, RemyLog.Now/Sink, PerfTrace.Enabled).
+/// They must not overlap other test classes, whose logging would read or prune the swapped state.</summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class GlobalStateCollection { public const string Name = "Global state"; }
+
+[Collection(GlobalStateCollection.Name)]
 public class HotkeyTests
 {
     private const HotkeyModifiers C = HotkeyModifiers.Ctrl, A = HotkeyModifiers.Alt, S = HotkeyModifiers.Shift, W = HotkeyModifiers.Win;

@@ -75,8 +75,7 @@ public sealed class CleanupProfileFileRepository(string directory)
                     fs.Write(json);
                     fs.Flush(true);
                 }
-                if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null, ignoreMetadataErrors: true);
-                else File.Move(tmp, FilePath);
+                ReplaceWithRetry(tmp, FilePath);
             }
             catch
             {
@@ -88,6 +87,22 @@ public sealed class CleanupProfileFileRepository(string directory)
         catch (CleanupProfileException) { throw; }
         catch (IOException) { throw new CleanupProfileException(CleanupProfileError.Storage); }
         catch (UnauthorizedAccessException) { throw new CleanupProfileException(CleanupProfileError.Storage); }
+    }
+
+    /// <summary>Antivirus and the search indexer briefly open a freshly written file without delete sharing,
+    /// which makes File.Replace fail with a sharing violation. Retry for up to about a second.</summary>
+    private static void ReplaceWithRetry(string tmp, string target)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (File.Exists(target)) File.Replace(tmp, target, null, ignoreMetadataErrors: true);
+                else File.Move(tmp, target);
+                return;
+            }
+            catch (IOException) when (attempt < 8) { Thread.Sleep(25 * attempt); }
+        }
     }
 
     private FileStream AcquireLock()
