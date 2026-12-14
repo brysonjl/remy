@@ -15,8 +15,15 @@
           <Run Text="Based on Dictate Anywhere by "/><Hyperlink Command="{x:Static p:AboutPage.OpenLink}" CommandParameter="https://pixelforty.com"
                      TextDecorations="None" Foreground="{DynamicResource Brush.AccentDeep}" FontWeight="SemiBold">Pixel Forty Inc.</Hyperlink>
         </TextBlock>
-        <TextBlock Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,14,0,0"
-                   Text="In-app update checks are disabled. Install development builds manually."/>
+        <!-- Manual update check (settings-models.md: no Sparkle on Windows). One request, only on click; never installs. -->
+        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,14,0,0"
+                   Text="Remy checks for updates only when you ask. New versions install from the download page."
+                   AutomationProperties.LiveSetting="Polite"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+          <Button x:Name="CheckUpdatesButton" Content="Check for Updates…" Style="{StaticResource Remy.InsetButton}" Click="CheckUpdates_Click"/>
+          <Button x:Name="ViewReleaseButton" Content="View release" Style="{StaticResource Remy.InsetButton}" Margin="10,0,0,0"
+                  Visibility="Collapsed" Click="ViewRelease_Click"/>
+        </StackPanel>
         <TextBlock FontSize="13" HorizontalAlignment="Center" Margin="0,14,0,0" Style="{StaticResource Text.Base}">
           <Hyperlink Command="{x:Static p:AboutPage.OpenLink}" CommandParameter="https://github.com/brysonjl/remy/blob/main/windows/THIRD_PARTY_NOTICES.md"
                      TextDecorations="None" Foreground="{DynamicResource Brush.AccentDeep}">View complete third-party notices</Hyperlink>

@@ -66,6 +66,7 @@ additive change and list it in your final report.
 | 0.2 features | Spelling corrections, snippets, CSV import, writing styles, Transforms and screen names follow `parity/v0.2-features.md`; its §11 lists the Windows decisions (UIA-only selection read, screen names feed cleanup only, the spell-names toggle is hidden for S1-mini, word count by letter/digit runs). |
 | Transform notices | Busy notices (`alreadyRunning`, `dictationBusy`) show only when the overlay is hidden and hide after 2 s, so they can never stick. A cancel is honoured while the selection is still being read. |
 | Screen-name walk | Own `UIA3Automation` instance with per-read timeouts, one `CacheRequest` (Name, Value, HelpText, IsPassword) per node in the Control view, run on a worker and abandoned at budget + 25 ms. |
+| Update check | No Sparkle equivalent. About → Check for Updates… sends one GET to `api.github.com/repos/brysonjl/remy/releases` (User-Agent `Remy-Windows/<version>`, 2 MiB cap, no redirects), picks the highest non-draft `windows-v<version>` tag (`releases/latest` skips prereleases) and opens only that tag's `github.com/brysonjl/remy/releases/tag/` page. Never automatic; never downloads or installs. A real updater waits for code signing. |
 
 ## Testing on the user's machine (hard rules)
 

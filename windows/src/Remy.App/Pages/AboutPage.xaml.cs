@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using Remy.App.Services;
 using Remy.Core.Models;
+using Remy.Core.Updates;
 
 namespace Remy.App.Pages;
 
@@ -58,6 +60,43 @@ public partial class AboutPage : UserControl, IServicePage
         if (!string.IsNullOrWhiteSpace(info)) return info.Split('+')[0];
         return asm.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "–";
     }
+
+    static readonly UpdateChecker Updates = new();
+    Uri? _releasePage;
+
+    async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        CheckUpdatesButton.IsEnabled = false;
+        ViewReleaseButton.Visibility = Visibility.Collapsed;
+        _releasePage = null;
+        UpdateStatus.Text = "Checking for updates…";
+        var current = CurrentVersion();
+        var result = current is null
+            ? new UpdateCheckResult(UpdateCheckStatus.Failed)
+            : await Updates.CheckAsync(current);
+        switch (result.Status)
+        {
+            case UpdateCheckStatus.Available:
+                _releasePage = result.Release!.PageUrl;
+                UpdateStatus.Text = $"Update available: {UpdateChecker.Format(result.Release.Version)}. Download it from the release page and replace this folder.";
+                ViewReleaseButton.Visibility = Visibility.Visible;
+                break;
+            case UpdateCheckStatus.UpToDate:
+                UpdateStatus.Text = $"Remy {VersionString()} is the latest version.";
+                break;
+            default:
+                UpdateStatus.Text = "Couldn't check for updates. Check your connection and try again.";
+                break;
+        }
+        CheckUpdatesButton.IsEnabled = true;
+    }
+
+    void ViewRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (_releasePage is not null) OpenLink.Execute(_releasePage.ToString());
+    }
+
+    static Version? CurrentVersion() => Version.TryParse(VersionString(), out var v) ? v : null;
 
     public void Attach(AppServices services) { }
 }

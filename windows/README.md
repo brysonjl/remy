@@ -23,6 +23,9 @@ Licenses are in the `Notices` folder. Please [report what you find](https://gith
   OpenRouter or any OpenAI-compatible server.
 - **Data:** settings in `%APPDATA%\Remy`, models, history, recovery audio and
   logs in `%LOCALAPPDATA%\Remy`.
+- **Updates:** About → **Check for Updates…** asks GitHub for the newest Windows
+  release and, if there is one, links to its page. Remy never checks on its own and
+  never installs anything: download the new zip and replace the folder.
 
 Not ported from the Mac: Apple Speech, AssemblyAI, Apple Intelligence cleanup,
 custom acoustic vocabulary and input-source switching.
