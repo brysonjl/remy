@@ -1,6 +1,6 @@
 # Open source release readiness
 
-Remy's source is public, and 0.4.1 is available as an early beta prerelease DMG.
+Remy's source is public, and 0.4.2 is available as an early beta prerelease DMG.
 The public name is Remy, with bundle identifier `io.github.brysonjl.remy`
 (Dev: `.dev`). The first binary scope is Apple silicon with manual updates;
 Intel support and an automatic update feed require separate validation (see the
@@ -58,6 +58,9 @@ remaining gates below are open; see the
 0.4.1, a fix for Parakeet v3 and Ultra being reported as not downloaded after a
 relaunch, followed on 2026-12-14; see the
 [0.4.1 release record](../validation/results/2026-12-14-release-0.4.1/README.md).
+0.4.2, which lets keyboard macros that omit left/right modifier detail trigger
+shortcuts, followed the same day; see the
+[0.4.2 release record](../validation/results/2026-12-14-release-0.4.2/README.md).
 
 | Gate | Required result |
 | --- | --- |
