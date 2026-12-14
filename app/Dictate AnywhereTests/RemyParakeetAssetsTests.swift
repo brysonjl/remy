@@ -1,3 +1,4 @@
+import FluidAudio
 import Foundation
 import XCTest
 @testable import Dictate_Anywhere
@@ -25,14 +26,30 @@ final class RemyParakeetAssetsTests: XCTestCase {
 
     func testExactCoreMLDirectoryIsRecognizedWithoutSDKShortenedSibling() throws {
         try withFixture { _, paths in
-            for model in [ParakeetModelChoice.englishOnly, .multilingual, .multilingualUltra] {
+            for model in [ParakeetModelChoice.englishOnly] {
                 let exact = paths.modelDirectory(named: model.modelDirectoryName)
                 let shortened = paths.modelDirectory(named: model.modelDirectoryName.replacingOccurrences(of: "-coreml", with: ""))
-                try installShape(at: exact, components: model == .englishOnly ? v2 : v3)
+                try installShape(at: exact, components: v2)
                 XCTAssertFalse(FileManager.default.fileExists(atPath: shortened.path))
                 XCTAssertTrue(RemyParakeetAssets.isPresent(at: exact, model: model, paths: paths), model.rawValue)
                 try FileManager.default.moveItem(at: exact, to: shortened)
                 XCTAssertFalse(RemyParakeetAssets.isPresent(at: exact, model: model, paths: paths), "A sibling must not satisfy the exact loader path")
+            }
+        }
+    }
+
+    /// v3 and Ultra are installed by `AsrModels.downloadAndLoad`, which writes to
+    /// `<parent>/<Repo.folderName>`. Checking any other folder reports an
+    /// installed model as "Not downloaded" after every relaunch.
+    func testSDKDownloadedModelsUseTheFolderTheSDKWritesTo() throws {
+        XCTAssertEqual(ParakeetModelChoice.multilingual.modelDirectoryName, Repo.parakeetV3.folderName)
+        XCTAssertEqual(ParakeetModelChoice.multilingualUltra.modelDirectoryName, Repo.parakeetUltra.folderName)
+        try withFixture { _, paths in
+            for (model, repo) in [(ParakeetModelChoice.multilingual, Repo.parakeetV3), (.multilingualUltra, .parakeetUltra)] {
+                let sdkFolder = paths.modelsDirectory.appendingPathComponent(repo.folderName, isDirectory: true)
+                try installShape(at: sdkFolder, components: v3)
+                XCTAssertTrue(RemyParakeetAssets.isPresent(
+                    at: paths.modelDirectory(named: model.modelDirectoryName), model: model, paths: paths), model.rawValue)
             }
         }
     }
