@@ -3,6 +3,19 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## 0.4.1 — 2026-12-14 (early beta prerelease)
+
+- **Parakeet v3 and Ultra stay installed.** After a relaunch, Remy could show
+  these models as not downloaded while they were still on disk, because it
+  looked in a different folder from the one FluidAudio downloads to. Clicking
+  Download finished at once. Remy now uses FluidAudio's folder, so existing
+  downloads are found without downloading again.
+- **Deleting Parakeet v3 or Ultra frees the space.** Delete removed the wrong,
+  empty folder and left about 500 MB on disk.
+
+See the [0.4.1 release record](validation/results/2026-12-14-release-0.4.1/README.md)
+for the published artifact and checks.
+
 ## 0.4.0 — 2026-12-08 (early beta prerelease)
 
 - **Cohere Transcribe 2 Nano (beta).** A compact 450M-parameter multilingual
