@@ -442,10 +442,12 @@ enum ParakeetModelChoice: String, CaseIterable, Codable {
 
     nonisolated var modelDirectoryName: String {
         switch self {
+        // AsrModels.downloadAndLoad writes to `<parent>/<Repo.folderName>`, which
+        // drops "-coreml"; the check, load and delete paths must use that folder.
         case .multilingual:
-            return "parakeet-tdt-0.6b-v3-coreml"
+            return "parakeet-tdt-0.6b-v3"
         case .multilingualUltra:
-            return "parakeet-ultra-coreml"
+            return "parakeet-ultra"
         case .englishOnly:
             return "parakeet-tdt-0.6b-v2-coreml"
         case .compactEnglish:
