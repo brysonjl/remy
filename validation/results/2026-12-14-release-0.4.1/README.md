@@ -43,7 +43,9 @@ All hard gates in `release-macos.sh` passed for build 9 on the first attempt:
 
 After publication, the DMG and ZIP downloaded from the release URLs matched the
 SHA256 values above, and the tag resolved to the source commit. The downloaded
-ZIP's EdDSA signature verified. Appcast publication to `gh-pages`: pending.
+ZIP's EdDSA signature verified. `https://brysonjl.github.io/remy/appcast.xml`
+served the appcast with the SHA256 above (`gh-pages` bbef14f), and the download
+site's DMG link for 0.4.1 resolved to the published DMG.
 
 ## Source checks
 
