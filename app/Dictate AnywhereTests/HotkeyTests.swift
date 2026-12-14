@@ -163,3 +163,91 @@ final class HotkeyTests: XCTestCase {
         XCTAssertEqual(HotkeyMode.allCases.count, 2)
     }
 }
+
+@MainActor
+final class MacroHotkeyTests: XCTestCase {
+    private func toggle(_ modifiers: HotkeyModifiers) -> HotkeyBinding {
+        HotkeyBinding(id: UUID(), keyCode: 46, modifiersRawValue: modifiers.rawValue,
+                      displayName: Settings.displayName(keyCode: 46, modifiers: modifiers),
+                      mode: .handsFreeToggle)
+    }
+
+    private func send(_ type: CGEventType, key: CGKeyCode = 46, flags: CGEventFlags,
+                      to service: HotkeyService, repeatKey: Bool = false) -> Bool {
+        let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: type == .keyDown)!
+        event.flags = flags
+        event.setIntegerValueField(.keyboardEventAutorepeat, value: repeatKey ? 1 : 0)
+        return service.handleEvent(type: type, event: event)
+    }
+
+    func testMacroWithoutSideFlagsTogglesOncePerPress() async {
+        let service = HotkeyService()
+        let binding = toggle([.leftCommand, .leftControl])
+        service.configureBindings(recording: [binding], cancellation: .defaultCancelBinding, requiresHold: false)
+        var presses: [UUID] = []
+        service.onKeyDown = { presses.append($0.id) }
+
+        let chord: CGEventFlags = [.maskCommand, .maskControl]
+        for releaseModifiersFirst in [false, true] {
+            XCTAssertFalse(send(.flagsChanged, key: 55, flags: .maskCommand, to: service))
+            XCTAssertFalse(send(.flagsChanged, key: 59, flags: chord, to: service))
+            XCTAssertTrue(send(.keyDown, flags: chord, to: service))
+            XCTAssertTrue(send(.keyDown, flags: chord, to: service, repeatKey: true))
+            if !releaseModifiersFirst {
+                XCTAssertTrue(send(.keyUp, flags: chord, to: service))
+            }
+            XCTAssertFalse(send(.flagsChanged, key: 59, flags: .maskCommand, to: service))
+            XCTAssertFalse(send(.flagsChanged, key: 55, flags: [], to: service))
+            if releaseModifiersFirst {
+                XCTAssertTrue(send(.keyUp, flags: [], to: service))
+            }
+        }
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+        XCTAssertEqual(presses, [binding.id, binding.id])
+    }
+
+    func testMacroCannotOverrideReportedSideOrOmitAModifier() {
+        let service = HotkeyService()
+        service.configureBindings(recording: [toggle([.leftCommand, .leftControl])],
+                                  cancellation: .defaultCancelBinding, requiresHold: false)
+        XCTAssertFalse(send(.keyDown, flags: .maskCommand, to: service))
+        XCTAssertFalse(send(.keyDown, flags: [.maskCommand, .maskControl, .maskShift], to: service))
+        let wrongSide = HotkeyModifiers([.rightCommand, .control])
+        XCTAssertFalse(send(.keyDown, flags: CGEventFlags(rawValue: wrongSide.rawValue), to: service))
+        let partial = HotkeyModifiers([.leftCommand, .control])
+        XCTAssertTrue(send(.keyDown, flags: CGEventFlags(rawValue: partial.rawValue), to: service))
+    }
+
+    func testOneGenericFlagCannotSatisfyBothSides() {
+        let service = HotkeyService()
+        service.configureBindings(recording: [toggle([.leftCommand, .rightCommand])],
+                                  cancellation: .defaultCancelBinding, requiresHold: false)
+        XCTAssertFalse(send(.keyDown, flags: .maskCommand, to: service))
+    }
+
+    func testExistingGenericMatchTakesPrecedence() async {
+        let service = HotkeyService()
+        let generic = toggle([.command])
+        service.configureBindings(recording: [toggle([.leftCommand]), generic],
+                                  cancellation: .defaultCancelBinding, requiresHold: false)
+        var presses: [UUID] = []
+        service.onKeyDown = { presses.append($0.id) }
+        XCTAssertTrue(send(.keyDown, flags: .maskCommand, to: service))
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+        XCTAssertEqual(presses, [generic.id])
+    }
+
+    func testMacroCannotChooseBetweenLeftAndRightShortcuts() {
+        let service = HotkeyService()
+        service.configureBindings(recording: [toggle([.leftCommand])],
+                                  cancellation: .defaultCancelBinding, requiresHold: false,
+                                  transforms: [toggle([.rightCommand])])
+        XCTAssertFalse(send(.keyDown, flags: .maskCommand, to: service))
+        let left = CGEventFlags(rawValue: HotkeyModifiers.leftCommand.rawValue)
+        XCTAssertTrue(send(.keyDown, flags: left, to: service))
+    }
+}
