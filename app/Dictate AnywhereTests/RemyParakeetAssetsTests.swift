@@ -115,4 +115,66 @@ final class RemyParakeetAssetsTests: XCTestCase {
             }
         }
     }
+
+    func testNemotronStreamingAcceptsEncoderV2AndLegacyInt8() throws {
+        typealias Names = ModelNames.NemotronStreaming
+        try withFixture { _, paths in
+            let modelDir = paths.modelDirectory(named: Repo.nemotronStreaming2240.folderName)
+            try FileManager.default.createDirectory(at: modelDir, withIntermediateDirectories: true)
+
+            let nonEncoderFiles = Names.requiredModels.subtracting([Names.encoderInt8File])
+            for name in nonEncoderFiles {
+                let url = modelDir.appendingPathComponent(name)
+                if name.hasSuffix(".mlmodelc") {
+                    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+                } else {
+                    try Data("{}".utf8).write(to: url)
+                }
+            }
+
+            // Without any encoder bundle, the variant is incomplete.
+            XCTAssertFalse(ParakeetEngine.nemotronStreamingVariantIsComplete(at: modelDir))
+
+            // FluidAudio 0.18.6 installs encoder_int8_v2.mlmodelc without encoder_int8.mlmodelc.
+            let encoderV2 = modelDir.appendingPathComponent(Names.encoderV2File)
+            try FileManager.default.createDirectory(at: encoderV2, withIntermediateDirectories: true)
+            XCTAssertTrue(ParakeetEngine.nemotronStreamingVariantIsComplete(at: modelDir))
+
+            // Missing another required file still fails even when encoder_int8_v2 is present.
+            let tokenizer = modelDir.appendingPathComponent(Names.tokenizer)
+            try FileManager.default.removeItem(at: tokenizer)
+            XCTAssertFalse(ParakeetEngine.nemotronStreamingVariantIsComplete(at: modelDir))
+            try Data("{}".utf8).write(to: tokenizer)
+
+            // Legacy installations with encoder_int8.mlmodelc continue to be recognized.
+            try FileManager.default.removeItem(at: encoderV2)
+            let legacyEncoder = modelDir.appendingPathComponent(Names.encoderInt8File)
+            try FileManager.default.createDirectory(at: legacyEncoder, withIntermediateDirectories: true)
+            XCTAssertTrue(ParakeetEngine.nemotronStreamingVariantIsComplete(at: modelDir))
+        }
+    }
+
+    func testNemotronMultilingualAcceptsEncoderV2AndLegacyEncoder() throws {
+        typealias Names = ModelNames.NemotronMultilingualStreaming
+        try withFixture { _, paths in
+            let modelDir = paths.modelDirectory(named: ParakeetModelChoice.nemotronMultilingual.modelDirectoryName)
+            try FileManager.default.createDirectory(at: modelDir, withIntermediateDirectories: true)
+            try Data("{}".utf8).write(to: modelDir.appendingPathComponent(Names.metadata))
+            try Data("{}".utf8).write(to: modelDir.appendingPathComponent(Names.tokenizer))
+            try FileManager.default.createDirectory(
+                at: modelDir.appendingPathComponent("decoder_joint.mlmodelc"),
+                withIntermediateDirectories: true)
+
+            XCTAssertFalse(ParakeetEngine.nemotronMultilingualVariantIsComplete(at: modelDir))
+
+            let encoderV2 = modelDir.appendingPathComponent(Names.encoderV2File)
+            try FileManager.default.createDirectory(at: encoderV2, withIntermediateDirectories: true)
+            XCTAssertTrue(ParakeetEngine.nemotronMultilingualVariantIsComplete(at: modelDir))
+
+            try FileManager.default.removeItem(at: encoderV2)
+            let legacyEncoder = modelDir.appendingPathComponent(Names.encoderFile)
+            try FileManager.default.createDirectory(at: legacyEncoder, withIntermediateDirectories: true)
+            XCTAssertTrue(ParakeetEngine.nemotronMultilingualVariantIsComplete(at: modelDir))
+        }
+    }
 }
