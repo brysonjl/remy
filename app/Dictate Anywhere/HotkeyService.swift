@@ -399,7 +399,7 @@ final class HotkeyService {
         let targetModifiers = binding.modifiers
         let eventFlags = Settings.hotkeyModifiers(from: event.flags)
         let isActive = activeBindingIDs.contains(bindingID)
-        let modifiersMatch = targetModifiers.isEmpty || Settings.keyedModifiersMatch(
+        let modifiersMatch = Settings.modifierOnlyModifiersMatch(
             event: eventFlags,
             target: targetModifiers
         )
@@ -429,9 +429,14 @@ final class HotkeyService {
         ]
         for pair in sides {
             let required = target.intersection(pair)
-            if required.isEmpty || event.isSuperset(of: required) { continue }
-            // A generic flag cannot establish a two-sided chord or contradict a known side.
-            if required == pair || !event.intersection(pair).isEmpty { return false }
+            if required.isEmpty { continue }
+            let reported = event.intersection(pair)
+            if !reported.isEmpty {
+                guard reported == required else { return false }
+                continue
+            }
+            // A generic flag cannot establish a two-sided chord.
+            if required == pair { return false }
         }
         return true
     }

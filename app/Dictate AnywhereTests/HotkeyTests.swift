@@ -250,4 +250,51 @@ final class MacroHotkeyTests: XCTestCase {
         let left = CGEventFlags(rawValue: HotkeyModifiers.leftCommand.rawValue)
         XCTAssertTrue(send(.keyDown, flags: left, to: service))
     }
+
+    func testKeyedShortcutRejectsExtraModifiers() {
+        let service = HotkeyService()
+        let leftCmdSpace = HotkeyBinding(
+            id: UUID(), keyCode: 49,
+            modifiersRawValue: HotkeyModifiers([.command, .leftCommand]).rawValue,
+            displayName: "L⌘Space", mode: .handsFreeToggle
+        )
+        service.configureBindings(recording: [leftCmdSpace],
+                                  cancellation: .defaultCancelBinding, requiresHold: false)
+
+        let extraControl = HotkeyModifiers([.command, .leftCommand, .control, .leftControl])
+        XCTAssertFalse(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: extraControl.rawValue), to: service))
+
+        let extraShift = HotkeyModifiers([.command, .leftCommand, .shift, .leftShift])
+        XCTAssertFalse(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: extraShift.rawValue), to: service))
+
+        let extraOption = HotkeyModifiers([.command, .leftCommand, .option, .leftOption])
+        XCTAssertFalse(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: extraOption.rawValue), to: service))
+
+        let extraFn = HotkeyModifiers([.command, .leftCommand, .function])
+        XCTAssertFalse(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: extraFn.rawValue), to: service))
+
+        let bothCommands = HotkeyModifiers([.command, .leftCommand, .rightCommand])
+        XCTAssertFalse(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: bothCommands.rawValue), to: service))
+
+        let exact = HotkeyModifiers([.command, .leftCommand])
+        XCTAssertTrue(send(.keyDown, key: 49, flags: CGEventFlags(rawValue: exact.rawValue), to: service))
+        // Key up still releases an active binding even if an extra modifier is held on release.
+        XCTAssertTrue(send(.keyUp, key: 49, flags: CGEventFlags(rawValue: extraControl.rawValue), to: service))
+    }
+
+    func testBareKeyShortcutRejectsAddedModifiers() {
+        let service = HotkeyService()
+        let bareF5 = HotkeyBinding(
+            id: UUID(), keyCode: 96,
+            modifiersRawValue: 0,
+            displayName: "F5", mode: .handsFreeToggle
+        )
+        service.configureBindings(recording: [bareF5],
+                                  cancellation: .defaultCancelBinding, requiresHold: false)
+
+        let withCommand = HotkeyModifiers([.command, .leftCommand])
+        XCTAssertFalse(send(.keyDown, key: 96, flags: CGEventFlags(rawValue: withCommand.rawValue), to: service))
+        XCTAssertTrue(send(.keyDown, key: 96, flags: [], to: service))
+        XCTAssertTrue(send(.keyUp, key: 96, flags: [], to: service))
+    }
 }
