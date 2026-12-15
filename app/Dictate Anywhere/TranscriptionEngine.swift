@@ -777,22 +777,40 @@ final class ParakeetEngine: TranscriptionEngine {
         let modelDirectory = fluidAudioModelCacheRoot().appendingPathComponent(variant.repo.folderName, isDirectory: true)
         guard FileManager.default.fileExists(atPath: modelDirectory.path) else { return false }
 
-        let requiredModels: Set<String>
         switch modelChoice {
         case .parakeetEou320:
-            requiredModels = ModelNames.ParakeetEOU.requiredModels
+            return ModelNames.ParakeetEOU.requiredModels.allSatisfy {
+                FileManager.default.fileExists(atPath: modelDirectory.appendingPathComponent($0).path)
+            }
         case .nemotron560, .nemotron1120, .nemotron2240:
-            requiredModels = ModelNames.NemotronStreaming.requiredModels
+            return nemotronStreamingVariantIsComplete(at: modelDirectory)
         case .multilingual, .multilingualUltra, .englishOnly, .compactEnglish:
             return false
         case .senseVoice, .nemotronMultilingual, .cohereTranscribe2Nano:
             // Handled above; unreachable here.
             return false
         }
+    }
 
-        return requiredModels.allSatisfy {
-            FileManager.default.fileExists(atPath: modelDirectory.appendingPathComponent($0).path)
+    /// True when `directory` holds a complete Nemotron EN streaming variant.
+    ///
+    /// FluidAudio 0.18.6 downloads `encoder/encoder_int8_v2.mlmodelc` instead of
+    /// `encoder/encoder_int8.mlmodelc` (`withoutEncoderVariant`), while
+    /// `ModelNames.NemotronStreaming.requiredModels` still lists the older
+    /// encoder path. Accept either encoder so fresh downloads remain detected
+    /// across app restarts while existing installations keep working.
+    nonisolated static func nemotronStreamingVariantIsComplete(at directory: URL) -> Bool {
+        typealias Names = ModelNames.NemotronStreaming
+        let fileManager = FileManager.default
+
+        func exists(_ name: String) -> Bool {
+            fileManager.fileExists(atPath: directory.appendingPathComponent(name).path)
         }
+
+        guard exists(Names.encoderV2File) || exists(Names.encoderInt8File) else { return false }
+
+        let otherRequired = Names.requiredModels.subtracting([Names.encoderInt8File])
+        return otherRequired.allSatisfy(exists)
     }
 
     /// True when `directory` holds every artifact
@@ -805,13 +823,17 @@ final class ParakeetEngine: TranscriptionEngine {
     /// same order of preference: compiled `.mlmodelc` first, uncompiled
     /// `.mlpackage` second (the loader compiles and caches those in place).
     ///
+    /// FluidAudio 0.18.6 ships `encoder_v2.mlmodelc` for the 560/1120/2240 ms
+    /// tiers and skips `encoder.mlmodelc`, so either encoder satisfies the
+    /// check.
+    ///
     /// The decode stage is satisfied by either the separate decoder + joint
     /// pair or any of the fused bundles, because the loader treats the pair as
     /// optional once a fusion is present. `preprocessor` is deliberately *not*
     /// required: FluidAudio replaced the CoreML preprocessor with a native
     /// Swift log-mel front-end (their issue #739) and never opens it, so
     /// demanding it would report a perfectly loadable variant as missing.
-    nonisolated private static func nemotronMultilingualVariantIsComplete(at directory: URL) -> Bool {
+    nonisolated static func nemotronMultilingualVariantIsComplete(at directory: URL) -> Bool {
         typealias Names = ModelNames.NemotronMultilingualStreaming
         let fileManager = FileManager.default
 
@@ -824,7 +846,7 @@ final class ParakeetEngine: TranscriptionEngine {
         }
 
         guard exists(Names.metadata), exists(Names.tokenizer) else { return false }
-        guard hasBundle(Names.encoder) else { return false }
+        guard exists(Names.encoderV2File) || hasBundle(Names.encoder) else { return false }
 
         let hasSeparateDecodeStage = hasBundle(Names.decoder) && hasBundle(Names.joint)
         let hasFusedDecodeStage = ["decoder_joint", "decoder_joint_noencproj", "decoder_joint_argmax"]
