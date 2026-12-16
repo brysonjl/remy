@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Talk instead of type. Remy serves clean, ready-to-send text wherever your cursor is.</strong><br>
-  Free, open-source dictation for the Mac. Your voice never leaves your computer.
+  Free, open-source dictation for Mac, with a Windows preview. Your voice never leaves your computer.
 </p>
 
 <p align="center">
