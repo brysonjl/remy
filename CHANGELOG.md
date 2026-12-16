@@ -3,6 +3,26 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## 0.4.3 — 2026-12-15 (early beta prerelease)
+
+- **Nemotron models stay downloaded after a restart.** FluidAudio 0.18.6
+  downloads `encoder_int8_v2.mlmodelc` (English streaming) and
+  `encoder_v2.mlmodelc` (Multilingual, 560–2240 ms tiers) in place of the older
+  encoders, but Remy's on-disk check still required the older files. After a
+  relaunch, the English Nemotron presets and Multilingual Nemotron showed as not
+  downloaded. Remy now accepts either encoder (PR #32, from @jellis206).
+- **Keyed shortcuts need their exact modifiers.** A ⌘Space shortcut also fired
+  on ⌃⌘Space or ⇧⌘Space, and a single-key shortcut fired with any modifier
+  held. Keyed shortcuts now match modifiers exactly, as modifier-only shortcuts
+  already did; key-up still ends a press if modifiers change before release
+  (PR #33, from @jellis206).
+- **No false cancel-shortcut conflict.** Settings no longer reports a conflict
+  between keyed dictation and cancel shortcuts on the same key whose modifiers
+  differ (PR #34).
+
+See the [0.4.3 release record](validation/results/2026-12-15-release-0.4.3/README.md)
+for the published artifact and checks.
+
 ## 0.4.2 — 2026-12-14 (early beta prerelease)
 
 - **Shortcuts work from keyboard macros.** A shortcut recorded on a keyboard
