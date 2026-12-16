@@ -10,8 +10,9 @@ the opt-in Sparkle policy; see the
 ([release record](../validation/results/2026-11-16-release-0.2.1/README.md)); 0.3.0 on
 2026-12-07 ([release record](../validation/results/2026-12-07-release-0.3.0/README.md)); 0.4.0 on
 2026-12-08 ([release record](../validation/results/2026-12-08-release-0.4.0/README.md)); 0.4.1 on
-2026-12-14 ([release record](../validation/results/2026-12-14-release-0.4.1/README.md)); the latest, 0.4.2, the same day
-([release record](../validation/results/2026-12-14-release-0.4.2/README.md)). Intel support is outside this first release scope. 0.3.0 is the first
+2026-12-14 ([release record](../validation/results/2026-12-14-release-0.4.1/README.md)); 0.4.2 the same day
+([release record](../validation/results/2026-12-14-release-0.4.2/README.md)); the latest, 0.4.3, on 2026-12-15
+([release record](../validation/results/2026-12-15-release-0.4.3/README.md)). Intel support is outside this first release scope. 0.3.0 is the first
 release with a working updater; earlier versions must install it from the DMG. Existing development
 versions (`2.12.16`, build `58`) are inherited metadata, not Remy's release history.
 
