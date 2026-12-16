@@ -105,6 +105,22 @@ final class CancellationTests: XCTestCase {
         XCTAssertFalse(ConflictDetector.cancellationConflict(.defaultBinding, .defaultCancelBinding))
     }
 
+    func testKeyedShortcutsOnSameKeyConflictOnlyWithExactModifiers() {
+        var recording = binding
+        recording.id = UUID()
+        recording.modifiers = [.command, .leftCommand]
+        var cancellation = binding
+        cancellation.modifiers = [.command, .leftCommand, .shift, .leftShift]
+        XCTAssertFalse(ConflictDetector.cancellationConflict(recording, cancellation))
+        XCTAssertFalse(ConflictDetector.cancellationConflict(cancellation, recording))
+
+        cancellation.modifiers = recording.modifiers
+        XCTAssertTrue(ConflictDetector.cancellationConflict(recording, cancellation))
+        // A side-less ⌘ accepts either Command key, so it still collides with L⌘.
+        cancellation.modifiers = [.command]
+        XCTAssertTrue(ConflictDetector.cancellationConflict(recording, cancellation))
+    }
+
     func testCancelShortcutRoundTripIncludesDisabledBinding() throws {
         for original in [binding, HotkeyBinding(id: UUID(), keyCode: nil, modifiersRawValue: 0,
                                                displayName: "", mode: .handsFreeToggle)] {

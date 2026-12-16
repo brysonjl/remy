@@ -909,12 +909,15 @@ nonisolated struct TranscriptHistoryEntry: Identifiable, Codable, Equatable, Sen
 enum ConflictDetector {
     /// Includes modifier prefixes: a modifier-only recording shortcut would fire
     /// before the user could finish pressing a keyed cancellation shortcut.
+    /// Two keyed shortcuts on the same key match their modifiers exactly, as
+    /// HotkeyService does, so ⌘⇧X does not conflict with ⌘X.
     static func cancellationConflict(_ recording: HotkeyBinding, _ cancellation: HotkeyBinding) -> Bool {
         guard recording.hasBinding, cancellation.hasBinding else { return false }
         switch (recording.keyCode, cancellation.keyCode) {
         case (.some(let recordingKey), .some(let cancellationKey)):
             return recordingKey == cancellationKey
-                && Settings.keyedModifiersMatch(event: cancellation.modifiers, target: recording.modifiers)
+                && (Settings.modifierOnlyModifiersMatch(event: cancellation.modifiers, target: recording.modifiers)
+                    || Settings.modifierOnlyModifiersMatch(event: recording.modifiers, target: cancellation.modifiers))
         case (.none, .some):
             return Settings.keyedModifiersMatch(event: cancellation.modifiers, target: recording.modifiers)
         case (.some, .none):
