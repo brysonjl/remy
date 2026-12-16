@@ -74,12 +74,20 @@ logged event flags. ⌘→ and F5 shortcuts fired; ⇧⌘→ did not fire a ⌘�
 shortcut. macOS reports the fn flag on arrow and F keys, and the shortcut
 recorder stores it, so those shortcuts keep matching under the exact rule.
 
+## Live check of the Nemotron fix
+
+On the build Mac, the English Nemotron **Balanced (1120 ms)** preset was
+downloaded fresh in 0.4.2. FluidAudio installed only
+`encoder/encoder_int8_v2.mlmodelc`. After a relaunch, 0.4.2 showed **Setup
+needed** and asked for a speech model download, which reproduced the bug. The app
+was then updated in place to 0.4.3 through **Check for Updates…**. 0.4.3 showed
+the preset as installed (**Loads on first dictation**) without downloading it
+again: the model files kept their original timestamps.
+
 ## Not covered
 
 This is a narrower early-beta claim than the full
 [binary beta gates](../../../docs/release-readiness.md#binary-beta-gates).
-The Nemotron fix was checked with unit tests here and on disk by its
-contributor; the release build was not relaunched against installed Nemotron
-models. Not yet exercised: a clean account or second Mac, macOS versions other
+Not yet exercised: a clean account or second Mac, macOS versions other
 than the build machine's, uninstall, the destination matrix, and fault and soak
 testing.
