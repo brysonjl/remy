@@ -55,7 +55,9 @@ The first run for build 11 passed every hard gate:
 
 After publication, the DMG and ZIP downloaded from the release URLs matched the
 SHA256 values above, and the tag resolved to the source commit. The downloaded
-ZIP's EdDSA signature verified. The appcast is not yet published to `gh-pages`.
+ZIP's EdDSA signature verified. `https://brysonjl.github.io/remy/appcast.xml`
+served the appcast with the SHA256 above (`gh-pages` 06818cd, pushed by the
+owner), and the download site's DMG link for 0.4.3 resolved to the published DMG.
 
 ## Source checks
 
