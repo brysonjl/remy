@@ -118,23 +118,22 @@ pick it up again. Long dictations are supported.
 1. **[Download Remy](https://brysonjl.github.io/remy/download/)** (always the
    latest DMG), open it and drag **Remy** to **Applications**. Release notes and
    older versions are on [GitHub Releases](https://github.com/brysonjl/remy/releases).
-2. **Open Remy** and allow **Microphone** and **Accessibility** access when asked.
-   Accessibility is what lets Remy type into other apps.
-3. **Get the speech model.** In **Speech Model**, choose **FluidAudio** with
-   **Parakeet v2** and click **Download Model**, then **Prepare Model** if offered.
-   It's a one-time download of about 465 MB.
-4. **Pick a shortcut** in **Shortcuts**, and choose **Hold to Record** or
-   **Tap to Toggle**.
-5. **Try it.** Click into any text field, hold your shortcut, say a sentence and
-   let go.
+2. **Open Remy and click Set Me Up.** Pick the language you mostly speak. Remy
+   downloads its speech model, plus a cleanup model for English, in the
+   background, asks for **Microphone** and **Accessibility** access, and makes
+   **right ⌥** your dictation key. Accessibility is what lets Remy type into other
+   apps. Prefer to pick each part yourself? Choose **Let me choose each step**.
+3. **Try it.** Remy ends setup with a practice box. After that, click into any
+   text field, hold right ⌥, say a sentence and let go.
 
-Then explore **Transcript Cleanup** to choose a cleanup model, and
-**Context Awareness** to set a style for each kind of app. Cloud providers ask for
-your own API key, which is stored in your macOS Keychain.
+Everyday settings are on **Home**. Everything else, such as other speech and
+cleanup models, cloud providers, prompts and a style for each kind of app, is
+under **Advanced** in the sidebar. Cloud providers ask for your own API key, which
+is stored in your macOS Keychain.
 
 **Requirements:** an Apple silicon Mac (M1 or later). The app targets macOS 14 and
 later; testing so far has been on recent macOS releases. From 0.3.0, turn on
-**Settings → General → Updates** to receive later releases in place (off by
+**General → Updates** in Remy's window to receive later releases in place (off by
 default); otherwise [download the new DMG](https://brysonjl.github.io/remy/download/)
 and replace the app.
 
