@@ -37,7 +37,7 @@ final class QuickVocabularyPanel {
             backing: .buffered,
             defer: false
         )
-        panel.title = "Custom Vocabulary"
+        panel.title = "My Words"
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .visible
         panel.isFloatingPanel = true

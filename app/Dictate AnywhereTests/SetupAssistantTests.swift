@@ -240,7 +240,7 @@ final class SetupAssistantTests: XCTestCase {
     func testShortcutDoesNotDictateUntilTheTryStep() {
         let appState = AppState()
         appState.isSetupAssistantPresented = true
-        appState.isSetupAssistantWindowVisible = { true }
+        appState.isMainWindowVisible = { true }
 
         appState.setupAssistantHotkeyPhase = .ignore
         XCTAssertTrue(appState.consumeSetupAssistantHotkey())
@@ -256,9 +256,9 @@ final class SetupAssistantTests: XCTestCase {
 
         // Closing the window mid-setup must not leave a dead shortcut.
         appState.setupAssistantHotkeyPhase = .ignore
-        appState.isSetupAssistantWindowVisible = { false }
+        appState.isMainWindowVisible = { false }
         XCTAssertFalse(appState.consumeSetupAssistantHotkey())
-        appState.isSetupAssistantWindowVisible = { true }
+        appState.isMainWindowVisible = { true }
 
         appState.isSetupAssistantPresented = false
         appState.setupAssistantHotkeyPhase = .ignore
@@ -267,7 +267,7 @@ final class SetupAssistantTests: XCTestCase {
 
     func testOnlyTheTryStepTakesDictationsFromRemysOwnWindow() {
         let appState = AppState()
-        appState.isSetupAssistantWindowVisible = { true }
+        appState.isMainWindowVisible = { true }
         appState.setupAssistantHotkeyPhase = .dictate
         XCTAssertFalse(appState.deliversDictationToSetupAssistant, "Closed assistant")
 
@@ -278,13 +278,13 @@ final class SetupAssistantTests: XCTestCase {
         XCTAssertFalse(appState.deliversDictationToSetupAssistant)
 
         appState.setupAssistantHotkeyPhase = .dictate
-        appState.isSetupAssistantWindowVisible = { false }
+        appState.isMainWindowVisible = { false }
         XCTAssertFalse(appState.deliversDictationToSetupAssistant)
     }
 
     func testRepeatedPracticeDictationsAreDistinct() {
-        XCTAssertNotEqual(SetupAssistantPracticeDictation(text: "Hello."),
-                          SetupAssistantPracticeDictation(text: "Hello."))
+        XCTAssertNotEqual(PracticeDictation(text: "Hello."),
+                          PracticeDictation(text: "Hello."))
     }
 
     func testApplyingAKeyReplacesOnlyTheFirstShortcut() {
