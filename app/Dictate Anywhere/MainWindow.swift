@@ -135,19 +135,25 @@ struct MainWindow: View {
     var body: some View {
         @Bindable var appState = appState
 
-        HStack(spacing: 0) {
-            SidebarView(selectedPage: $appState.selectedPage)
+        Group {
+            if appState.isSetupAssistantPresented {
+                SetupAssistantView()
+            } else {
+                HStack(spacing: 0) {
+                    SidebarView(selectedPage: $appState.selectedPage)
 
-            VStack(spacing: 0) {
-                AttentionBanner(
-                    issues: appState.attentionIssues,
-                    selectedID: $appState.selectedAttentionIssueID,
-                    action: appState.resolveAttentionIssue
-                )
+                    VStack(spacing: 0) {
+                        AttentionBanner(
+                            issues: appState.attentionIssues,
+                            selectedID: $appState.selectedAttentionIssueID,
+                            action: appState.resolveAttentionIssue
+                        )
 
-                detailView
+                        detailView
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(DS.Colors.bgWindow)
         .tint(DS.Colors.accent)
