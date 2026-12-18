@@ -1934,7 +1934,8 @@ final class Settings {
             in: defaults,
             preferredLanguages: Locale.preferredLanguages,
             hasNeuralEngine: Hardware.canUseAppleNeuralEngine,
-            speechModelOnDisk: Self.parakeetModelExistsOnDisk()
+            // RemyModelStore installs v2 under Models/Installed, which the legacy check doesn't see.
+            speechModelOnDisk: Self.parakeetModelExistsOnDisk() || (try? RemyParakeetAssets.activeV2Directory()) != nil
         )
         setupAssistantCompleted = !presentsSetupAssistant
 
