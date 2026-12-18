@@ -44,7 +44,7 @@ final class AppState {
     }
     var currentTranscript = ""
     var lastTranscript = ""
-    var selectedPage: SidebarPage = .models
+    var selectedPage: SidebarPage = .home
     var selectedAttentionIssueID: AttentionIssue.ID?
     var ollamaDeletingModel: String?
     var ollamaModelActionError: String?
@@ -56,15 +56,16 @@ final class AppState {
     var isSetupAssistantPresented = false
     var setupAssistantHotkeyPhase: SetupAssistantHotkeyPhase = .ignore
     var setupAssistantKeyPresses = 0
-    var setupAssistantDownloadTask: Task<Void, Never>?
-    var setupAssistantDownloadError: String?
-    /// The latest try-it dictation, shown by the assistant itself.
-    var setupAssistantPracticeDictation: SetupAssistantPracticeDictation?
-    /// The shortcut is only held back while the assistant is on screen.
-    @ObservationIgnored var isSetupAssistantWindowVisible: () -> Bool = {
+    var setupDownloadTask: Task<Void, Never>?
+    var setupDownloadError: String?
+    /// The latest try-it dictation, shown by the assistant or Home itself.
+    var practiceDictation: PracticeDictation?
+    /// The assistant only holds the shortcut back while its window is on screen.
+    @ObservationIgnored var isMainWindowVisible: () -> Bool = {
         guard let window = AppDelegate.mainSettingsWindow(in: NSApp.windows) else { return false }
         return window.isVisible && !window.isMiniaturized
     }
+    @ObservationIgnored var isRemyActive: () -> Bool = { NSApp.isActive }
 
     /// Static accessor for AppDelegate menu bar (avoids circular dependency)
     nonisolated(unsafe) static var lastTranscriptForMenuBar = ""
@@ -2532,10 +2533,11 @@ final class AppState {
             guard permit.authorization.consumePaste() else { return }
             updateCancellationAvailability()
             result = await transcriptDeliveryOverride(processedText)
-        } else if destination.processIdentifier == nil, deliversDictationToSetupAssistant {
-            // Remy never pastes into its own window; the try-it step shows the
+        } else if destination.processIdentifier == nil,
+                  deliversDictationToSetupAssistant || deliversDictationToHome {
+            // Remy never pastes into its own window; the try-it box shows the
             // text itself instead of copying it to the clipboard.
-            setupAssistantPracticeDictation = SetupAssistantPracticeDictation(text: processedText)
+            practiceDictation = PracticeDictation(text: processedText)
             result = .success
         } else {
             result = await textInserter.insertText(

@@ -162,11 +162,16 @@ enum RemySetup {
     }
 }
 
-/// A try-it dictation. Each one is distinct, so saying the same words twice
-/// still shows up.
-struct SetupAssistantPracticeDictation: Equatable {
+/// A try-it dictation for the assistant or Home. Each one is distinct, so
+/// saying the same words twice still shows up.
+struct PracticeDictation: Equatable {
     let id = UUID()
     let text: String
+}
+
+struct SetupDownloadProgress: Equatable {
+    let text: String
+    let progress: Double?
 }
 
 /// What a dictation shortcut press does while the assistant is open.
@@ -186,6 +191,7 @@ extension AppState {
     }
 
     func presentSetupAssistant() {
+        if setupDownloadTask == nil { setupDownloadError = nil }
         setupAssistantHotkeyPhase = .ignore
         isSetupAssistantPresented = true
     }
@@ -200,7 +206,7 @@ extension AppState {
     /// True when the assistant handled the shortcut press itself. With its
     /// window closed, the shortcut works as usual.
     func consumeSetupAssistantHotkey() -> Bool {
-        guard isSetupAssistantPresented, isSetupAssistantWindowVisible() else { return false }
+        guard isSetupAssistantPresented, isMainWindowVisible() else { return false }
         switch setupAssistantHotkeyPhase {
         case .ignore:
             return true
@@ -215,7 +221,7 @@ extension AppState {
     /// A dictation started from the assistant's own window on the try-it step
     /// goes to the assistant rather than the clipboard.
     var deliversDictationToSetupAssistant: Bool {
-        isSetupAssistantPresented && setupAssistantHotkeyPhase == .dictate && isSetupAssistantWindowVisible()
+        isSetupAssistantPresented && setupAssistantHotkeyPhase == .dictate && isMainWindowVisible()
     }
 
     /// Replaces the first dictation shortcut, keeping any others.
@@ -235,7 +241,7 @@ extension AppState {
         if permissions.accessibilityGranted { hotkeyService.restartMonitoring() }
     }
 
-    var isSetupDownloadRunning: Bool { setupAssistantDownloadTask != nil }
+    var isSetupDownloadRunning: Bool { setupDownloadTask != nil }
 
     /// Starts the speech model, then cleanup, in the background. A nil model
     /// keeps the speech setup that is already working.
@@ -244,19 +250,27 @@ extension AppState {
         speechModel: ParakeetModelChoice?,
         cleanup: TranscriptPostProcessingMode
     ) {
-        guard setupAssistantDownloadTask == nil else { return }
-        setupAssistantDownloadError = nil
-        setupAssistantDownloadTask = Task { [weak self] in
+        guard setupDownloadTask == nil else { return }
+        setupDownloadError = nil
+        setupDownloadTask = Task { [weak self] in
             await self?.runSetupDownloads(language: language, speechModel: speechModel, cleanup: cleanup)
-            self?.setupAssistantDownloadTask = nil
+            self?.setupDownloadTask = nil
         }
     }
 
-    private func runSetupDownloads(
+    enum SetupDownloadFailure {
+        case speech(Error)
+        case cleanup(Error)
+    }
+
+    /// Returns which download failed, if one did. The message for the person
+    /// is stored in `setupDownloadError` either way.
+    @discardableResult
+    func runSetupDownloads(
         language: SupportedLanguage,
         speechModel: ParakeetModelChoice?,
         cleanup: TranscriptPostProcessingMode
-    ) async {
+    ) async -> SetupDownloadFailure? {
         if let speechModel {
             if settings.selectedLanguage != language { settings.selectedLanguage = language }
             if settings.engineChoice != .parakeet || settings.parakeetModelChoice != speechModel {
@@ -273,8 +287,8 @@ extension AppState {
                     try await parakeetEngine.downloadModel()
                     await handleParakeetModelSelectionChange(userInitiated: true)
                 } catch {
-                    setupAssistantDownloadError = "The speech model could not be downloaded. \(error.localizedDescription)"
-                    return
+                    setupDownloadError = "The speech model could not be downloaded. \(error.localizedDescription)"
+                    return .speech(error)
                 }
             } else if !activeEngine.isReady {
                 await prepareActiveEngine()
@@ -287,10 +301,38 @@ extension AppState {
             do {
                 try await s1MiniModelManager.downloadModel()
             } catch {
-                setupAssistantDownloadError = "The cleanup model could not be downloaded. \(error.localizedDescription)"
-                return
+                setupDownloadError = "The cleanup model could not be downloaded. \(error.localizedDescription)"
+                return .cleanup(error)
             }
         }
         await prepareCleanupEngineIfNeeded()
+        return nil
+    }
+
+    /// The line Home and the assistant show while a download or preparation runs.
+    var setupDownloadProgress: SetupDownloadProgress? {
+        let engine = parakeetEngine
+        let s1Mini = s1MiniModelManager
+        if engine.isDownloading {
+            let percent = Int(engine.downloadProgress * 100)
+            return SetupDownloadProgress(
+                text: "Downloading \(settings.parakeetModelChoice.displayName) \u{00B7} \(percent)%",
+                progress: engine.downloadProgress)
+        }
+        if isPreparingEngine {
+            return SetupDownloadProgress(text: "Preparing the speech model\u{2026}", progress: nil)
+        }
+        if s1Mini.isDownloading {
+            let percent = Int(s1Mini.downloadProgress * 100)
+            return SetupDownloadProgress(
+                text: "Downloading the cleanup model \u{00B7} \(percent)%", progress: s1Mini.downloadProgress)
+        }
+        if s1Mini.isVerifying {
+            return SetupDownloadProgress(text: "Checking the cleanup model\u{2026}", progress: nil)
+        }
+        if isSetupDownloadRunning {
+            return SetupDownloadProgress(text: "Getting things ready\u{2026}", progress: nil)
+        }
+        return nil
     }
 }

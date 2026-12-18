@@ -42,6 +42,7 @@ final class ScreenSnapshotTests: XCTestCase {
         }
     }
 
+    func testHomeScreenRenders() { renderWindow(page: .home) }
     func testSpeechModelScreenRenders() { renderWindow(page: .models) }
     func testGeneralScreenRenders() { renderWindow(page: .settings) }
     func testShortcutsScreenRenders() { renderWindow(page: .shortcuts) }

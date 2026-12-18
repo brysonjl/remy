@@ -24,7 +24,7 @@ struct RemyApp: App {
             }
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
-                    appDelegate.appState.selectedPage = .settings
+                    appDelegate.appState.selectedPage = .home
                     appDelegate.showMainWindow()
                 }
                 .keyboardShortcut(",", modifiers: .command)

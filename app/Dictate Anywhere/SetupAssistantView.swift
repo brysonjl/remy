@@ -65,7 +65,7 @@ struct SetupAssistantView: View {
         .onChange(of: appState.lastTranscript) { _, transcript in
             if step == .tryIt, !transcript.isEmpty { triedDictation = true }
         }
-        .onChange(of: appState.setupAssistantPracticeDictation) { _, dictation in showTryResult(dictation?.text) }
+        .onChange(of: appState.practiceDictation) { _, dictation in showTryResult(dictation?.text) }
     }
 
     // MARK: - Frame
@@ -162,7 +162,7 @@ struct SetupAssistantView: View {
 
     @ViewBuilder
     private var footerStatus: some View {
-        if let error = appState.setupAssistantDownloadError {
+        if let error = appState.setupDownloadError {
             HStack(spacing: 10) {
                 DSFieldMessage(text: error, tone: .error)
                 Button("Try Again", action: startDownloads)
@@ -767,27 +767,8 @@ struct SetupAssistantView: View {
 
     private var downloadStatus: DownloadStatus? {
         guard downloadsStarted else { return nil }
-        let engine = appState.parakeetEngine
-        let s1Mini = appState.s1MiniModelManager
-        if engine.isDownloading {
-            let percent = Int(engine.downloadProgress * 100)
-            return DownloadStatus(
-                text: "Downloading \(appState.settings.parakeetModelChoice.displayName) \u{00B7} \(percent)%",
-                progress: engine.downloadProgress, isDone: false)
-        }
-        if appState.isPreparingEngine {
-            return DownloadStatus(text: "Preparing the speech model\u{2026}", progress: nil, isDone: false)
-        }
-        if s1Mini.isDownloading {
-            let percent = Int(s1Mini.downloadProgress * 100)
-            return DownloadStatus(
-                text: "Downloading the cleanup model \u{00B7} \(percent)%", progress: s1Mini.downloadProgress, isDone: false)
-        }
-        if s1Mini.isVerifying {
-            return DownloadStatus(text: "Checking the cleanup model\u{2026}", progress: nil, isDone: false)
-        }
-        if appState.isSetupDownloadRunning {
-            return DownloadStatus(text: "Getting things ready\u{2026}", progress: nil, isDone: false)
+        if let progress = appState.setupDownloadProgress {
+            return DownloadStatus(text: progress.text, progress: progress.progress, isDone: false)
         }
         if appState.activeEngine.isReady {
             return DownloadStatus(text: "\u{2713} Everything\u{2019}s downloaded and ready.", progress: nil, isDone: true)

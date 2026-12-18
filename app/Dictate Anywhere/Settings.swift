@@ -1060,6 +1060,7 @@ final class Settings {
         static let dictationAppRules = "dictationAppRules"
         static let transcriptHistory = "transcriptHistory"
         static let transcriptPostProcessingMode = "transcriptPostProcessingMode"
+        static let tidyUpModeBeforeOff = "remyTidyUpModeBeforeOff"
         static let s1MiniStyling = "s1MiniStyling"
         static let s1MiniAppStyling = "s1MiniAppStyling"
         static let s1MiniStructure = "s1MiniStructure"
@@ -1586,7 +1587,16 @@ final class Settings {
     var transcriptPostProcessingMode: TranscriptPostProcessingMode {
         didSet {
             UserDefaults.standard.set(transcriptPostProcessingMode.rawValue, forKey: Keys.transcriptPostProcessingMode)
+            if transcriptPostProcessingMode == .none, oldValue != .none {
+                tidyUpModeBeforeOff = oldValue
+            }
         }
+    }
+
+    /// The cleanup method in use before cleanup was last turned off, so
+    /// switching "Tidy up my words" back on restores it.
+    var tidyUpModeBeforeOff: TranscriptPostProcessingMode? {
+        didSet { UserDefaults.standard.set(tidyUpModeBeforeOff?.rawValue, forKey: Keys.tidyUpModeBeforeOff) }
     }
 
     var s1MiniStyling: S1MiniStyling {
@@ -2112,6 +2122,8 @@ final class Settings {
             transcriptPostProcessingMode = migratedMode
             defaults.set(migratedMode.rawValue, forKey: Keys.transcriptPostProcessingMode)
         }
+        tidyUpModeBeforeOff = defaults.string(forKey: Keys.tidyUpModeBeforeOff)
+            .flatMap(TranscriptPostProcessingMode.init(rawValue:))
         aiPostProcessingPrompt = Self.loadCleanupPrompt(
             from: defaults, forKey: Keys.aiPostProcessingPrompt,
             defaultPrompt: Self.recommendedAppleIntelligenceCleanupPrompt

@@ -17,29 +17,24 @@ struct SidebarView: View {
                 .padding(.horizontal, 6)
                 .padding(.bottom, 16)
 
-            Text("SERVICE CONSOLE")
+            ForEach(visiblePages.filter { !$0.isAdvanced }) { navItem($0) }
+
+            Text("ADVANCED")
                 .font(.system(size: 9, weight: .bold, design: .monospaced))
                 .tracking(1.3)
                 .foregroundStyle(DS.Colors.textSecondary)
                 .padding(.horizontal, 10)
-                .padding(.bottom, 7)
-                .accessibilityHidden(true)
+                .padding(.top, 14)
+                .padding(.bottom, 4)
+                .accessibilityAddTraits(.isHeader)
 
-            ForEach(visiblePages) { page in
-                DSNavItem(
-                    title: page.title,
-                    systemImage: page.icon,
-                    isSelected: selectedPage == page
-                ) {
-                    selectedPage = page
-                }
-            }
+            ForEach(visiblePages.filter(\.isAdvanced)) { navItem($0) }
 
             Spacer(minLength: 0)
 
             DSFooterCard(
-                statusText: statusText,
-                statusColor: statusColor,
+                statusText: appState.serviceStatus.text,
+                statusColor: appState.serviceStatus.color,
                 versionText: "Version \(appVersion)"
             )
         }
@@ -56,39 +51,21 @@ struct SidebarView: View {
         }
     }
 
+    private func navItem(_ page: SidebarPage) -> some View {
+        DSNavItem(
+            title: page.title,
+            systemImage: page.icon,
+            isSelected: selectedPage == page
+        ) {
+            selectedPage = page
+        }
+    }
+
     private var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
     }
 
     private var visiblePages: [SidebarPage] {
         SidebarPage.allCases.filter { $0.isVisible(for: appState.settings.engineChoice) }
-    }
-
-    private var statusText: String {
-        switch appState.status {
-        case .idle:
-            if appState.isCleanupDraining { return "Finishing cancelled cleanup…" }
-            if appState.attentionIssues.contains(where: { !$0.isOptional }) {
-                return "Setup needed"
-            }
-            if appState.isPreparingEngine { return "Preparing speech model…" }
-            return appState.activeEngine.isReady ? "Ready to dictate" : "Loads on first dictation"
-        case .recording: return "Listening…"
-        case .processing: return "Transcribing…"
-        case .error: return "Something went wrong"
-        }
-    }
-
-    private var statusColor: Color {
-        switch appState.status {
-        case .idle:
-            if appState.isCleanupDraining { return DS.Colors.textSecondary }
-            if appState.attentionIssues.contains(where: { !$0.isOptional }) {
-                return DS.Colors.accentDeep
-            }
-            return appState.activeEngine.isReady ? DS.Colors.success : DS.Colors.textSecondary
-        case .recording, .processing: return DS.Colors.accent
-        case .error: return DS.Colors.destructive
-        }
     }
 }

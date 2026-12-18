@@ -423,8 +423,8 @@ final class ModelAndModeTests: XCTestCase {
         XCTAssertEqual(
             SidebarPage.allCases.map(\.title),
             [
-                "Speech Model", "General", "Shortcuts", "Text & Overlay",
-                "Transcript Cleanup", "Transforms", "Internal Prompts", "History", "About",
+                "Home", "History", "Speech Model", "General", "Shortcuts", "Text & Overlay",
+                "Transcript Cleanup", "Transforms", "Internal Prompts", "About",
             ]
         )
     }

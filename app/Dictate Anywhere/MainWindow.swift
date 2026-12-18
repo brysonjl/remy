@@ -8,6 +8,8 @@
 import SwiftUI
 
 enum SidebarPage: String, CaseIterable, Identifiable {
+    case home
+    case history
     case models
     case settings
     case shortcuts
@@ -15,13 +17,16 @@ enum SidebarPage: String, CaseIterable, Identifiable {
     case aiPostProcessing
     case transforms
     case internalPrompts
-    case history
     case about
 
     var id: String { rawValue }
 
+    /// Everyday pages sit above the sidebar's Advanced group.
+    var isAdvanced: Bool { self != .home && self != .history }
+
     var title: String {
         switch self {
+        case .home: return "Home"
         case .models: return "Speech Model"
         case .settings: return "General"
         case .shortcuts: return "Shortcuts"
@@ -36,6 +41,7 @@ enum SidebarPage: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
+        case .home: return "house"
         case .models: return "cpu"
         case .settings: return "slider.horizontal.3"
         case .shortcuts: return "command"
@@ -178,6 +184,8 @@ struct MainWindow: View {
     @ViewBuilder
     private var detailView: some View {
         switch appState.selectedPage {
+        case .home:
+            HomeView()
         case .models:
             ModelsView()
         case .settings:

@@ -32,10 +32,11 @@ struct CustomVocabularySection: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var terms: [String]
     let footer: String
+    var overline = "Custom Vocabulary"
     @State private var pendingTerm = ""
 
     var body: some View {
-        DSSection(overline: "Custom Vocabulary") {
+        DSSection(overline: overline) {
             VStack(alignment: .leading, spacing: 10) {
                 if !terms.isEmpty {
                     FlowLayout(spacing: 6) {
