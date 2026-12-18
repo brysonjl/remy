@@ -64,6 +64,18 @@ enum RemySetup {
         return .english
     }
 
+    /// Speech model progress is estimated, and stops at 90% while the real
+    /// download and preparation finish; past that point, say so instead of
+    /// showing a percentage that no longer moves.
+    static func speechDownloadProgress(model: ParakeetModelChoice, progress: Double) -> SetupDownloadProgress {
+        if model != .englishOnly, progress >= 0.9 {
+            return SetupDownloadProgress(
+                text: "Finishing \(model.displayName)\u{2026} this can take a few minutes", progress: nil)
+        }
+        return SetupDownloadProgress(
+            text: "Downloading \(model.displayName) \u{00B7} \(Int(progress * 100))%", progress: progress)
+    }
+
     static func recommendedModel(for language: SupportedLanguage, hasNeuralEngine: Bool) -> ParakeetModelChoice {
         ParakeetModelChoice.recommendedCatalogChoices(for: language, hasNeuralEngine: hasNeuralEngine).first
             ?? ParakeetModelChoice.availableFallback(for: language, hasNeuralEngine: hasNeuralEngine)
@@ -314,10 +326,7 @@ extension AppState {
         let engine = parakeetEngine
         let s1Mini = s1MiniModelManager
         if engine.isDownloading {
-            let percent = Int(engine.downloadProgress * 100)
-            return SetupDownloadProgress(
-                text: "Downloading \(settings.parakeetModelChoice.displayName) \u{00B7} \(percent)%",
-                progress: engine.downloadProgress)
+            return RemySetup.speechDownloadProgress(model: settings.parakeetModelChoice, progress: engine.downloadProgress)
         }
         if isPreparingEngine {
             return SetupDownloadProgress(text: "Preparing the speech model\u{2026}", progress: nil)

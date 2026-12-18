@@ -283,13 +283,18 @@ extension AppState {
         }
         let previousLanguage = settings.selectedLanguage
         let previousModel = settings.parakeetModelChoice
-        let tidyUp = change.tidyUp ?? settings.transcriptPostProcessingMode
+        let previousTidyUp = settings.transcriptPostProcessingMode
+        // Switch tidy-up with the language, not after the download, so the
+        // English-only cleanup model never runs against the new language.
+        if let tidyUp = change.tidyUp { settings.transcriptPostProcessingMode = tidyUp }
+        let tidyUp = settings.transcriptPostProcessingMode
         setupDownloadTask = Task { [weak self] in
             guard let self else { return }
             let failure = await self.runSetupDownloads(language: change.language, speechModel: model, cleanup: tidyUp)
             if case .speech(let error) = failure {
                 self.settings.selectedLanguage = previousLanguage
                 self.settings.parakeetModelChoice = previousModel
+                self.settings.transcriptPostProcessingMode = previousTidyUp
                 await self.parakeetEngine.recheckModelOnDisk(for: previousModel)
                 await self.handleParakeetModelSelectionChange(userInitiated: true)
                 self.setupDownloadError = "Remy couldn\u{2019}t download \(model.displayName), so it kept \(previousLanguage.displayName). \(error.localizedDescription)"
