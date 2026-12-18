@@ -236,6 +236,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.contentMaxSize = NSSize(width: MainWindowSizing.maximumWidth, height: MainWindowSizing.maximumHeight)
         window.center()
         window.delegate = self
+        // A new install opens on the setup assistant, in front, even when
+        // Remy otherwise lives in the menu bar.
+        if appState.isSetupAssistantPresented { showMainWindow() }
     }
 
     /// Floating recording/vocabulary panels must never be resized, centered,

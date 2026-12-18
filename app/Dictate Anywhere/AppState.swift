@@ -52,6 +52,20 @@ final class AppState {
     var enginePreparationError: String?
     var recordingStartError: String?
 
+    // Setup assistant (see SetupAssistant.swift)
+    var isSetupAssistantPresented = false
+    var setupAssistantHotkeyPhase: SetupAssistantHotkeyPhase = .ignore
+    var setupAssistantKeyPresses = 0
+    var setupAssistantDownloadTask: Task<Void, Never>?
+    var setupAssistantDownloadError: String?
+    /// The latest try-it dictation, shown by the assistant itself.
+    var setupAssistantPracticeDictation: SetupAssistantPracticeDictation?
+    /// The shortcut is only held back while the assistant is on screen.
+    @ObservationIgnored var isSetupAssistantWindowVisible: () -> Bool = {
+        guard let window = AppDelegate.mainSettingsWindow(in: NSApp.windows) else { return false }
+        return window.isVisible && !window.isMiniaturized
+    }
+
     /// Static accessor for AppDelegate menu bar (avoids circular dependency)
     nonisolated(unsafe) static var lastTranscriptForMenuBar = ""
 
@@ -418,6 +432,7 @@ final class AppState {
         self.appleSpeechAssetSnapshot = appleSpeechAssetSnapshot
         self.appleSpeechAssetInstaller = appleSpeechAssetInstaller
         self.cleanupModelPreparation = cleanupModelPreparation
+        self.isSetupAssistantPresented = !settings.setupAssistantCompleted
         setupHotkeyCallbacks()
         setupPermissionCallbacks()
         setupInputSourceCallbacks()
@@ -432,6 +447,7 @@ final class AppState {
             let generation = self.activationGeneration
             Task { @MainActor [weak self] in
                 guard let self, !self.isSystemSleeping, self.activationGeneration == generation else { return }
+                guard !self.consumeSetupAssistantHotkey() else { return }
                 switch binding.mode {
                 case .holdToRecord:
                     self.isHoldToRecordKeyDown = true
@@ -843,7 +859,9 @@ final class AppState {
         guard !isShuttingDown else { return }
         await PerfTrace.measure("app.permissionCheck") { await permissions.refresh() }
         guard !isShuttingDown else { return }
-        updateAccessibilityIntegration(granted: permissions.accessibilityGranted, promptIfNeeded: true)
+        // The setup assistant asks for Accessibility on its own permissions step.
+        updateAccessibilityIntegration(
+            granted: permissions.accessibilityGranted, promptIfNeeded: !isSetupAssistantPresented)
         await PerfTrace.measure("app.appleSpeechAssetRefresh") {
             await refreshAppleSpeechAssetState()
         }
@@ -2514,6 +2532,11 @@ final class AppState {
             guard permit.authorization.consumePaste() else { return }
             updateCancellationAvailability()
             result = await transcriptDeliveryOverride(processedText)
+        } else if destination.processIdentifier == nil, deliversDictationToSetupAssistant {
+            // Remy never pastes into its own window; the try-it step shows the
+            // text itself instead of copying it to the clipboard.
+            setupAssistantPracticeDictation = SetupAssistantPracticeDictation(text: processedText)
+            result = .success
         } else {
             result = await textInserter.insertText(
                 processedText, context: insertionContext, style: insertionStyle,

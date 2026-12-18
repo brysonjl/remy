@@ -53,6 +53,16 @@ struct SettingsView: View {
                 UpdatesSection()
             }
 
+            DSSection(overline: "Setup") {
+                DSDetailRow(
+                    label: "Setup assistant",
+                    caption: "Walk through language, speech model, cleanup, permissions and your dictation key again."
+                ) {
+                    DSInsetButton(title: "Run Setup Assistant…") { appState.presentSetupAssistant() }
+                        .disabled(appState.status != .idle)
+                }
+            }
+
             DSSection(overline: "Display") {
                 DSDetailRow(
                     label: "Theme",

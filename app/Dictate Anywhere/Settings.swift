@@ -1112,6 +1112,13 @@ final class Settings {
         hotkeyBindings.contains { $0.hasBinding }
     }
 
+    /// Whether the first-launch setup assistant was finished or skipped.
+    /// Existing installs are recorded as finished on their first launch of a
+    /// build with the assistant, so an update never shows it.
+    var setupAssistantCompleted: Bool {
+        didSet { UserDefaults.standard.set(setupAssistantCompleted, forKey: RemySetup.completedKey) }
+    }
+
     // MARK: - Engine Settings
 
     /// Which transcription engine to use
@@ -1921,6 +1928,17 @@ final class Settings {
     private init() {
         let defaults = UserDefaults.standard
 
+        // Decide before anything below writes a preference. Test hosts keep
+        // their stored settings and never show the assistant.
+        let presentsSetupAssistant = !AppDelegate.isRunningTests && Self.prepareSetupLaunch(
+            in: defaults,
+            preferredLanguages: Locale.preferredLanguages,
+            hasNeuralEngine: Hardware.canUseAppleNeuralEngine,
+            // RemyModelStore installs v2 under Models/Installed, which the legacy check doesn't see.
+            speechModelOnDisk: Self.parakeetModelExistsOnDisk() || (try? RemyParakeetAssets.activeV2Directory()) != nil
+        )
+        setupAssistantCompleted = !presentsSetupAssistant
+
         cancelShortcut = defaults.data(forKey: Keys.cancelShortcut)
             .flatMap { try? JSONDecoder().decode(HotkeyBinding.self, from: $0) }
             .map(Self.canonicalizedHotkeyBinding) ?? .defaultCancelBinding
@@ -2523,6 +2541,38 @@ final class Settings {
             }
         }
         return parts.joined()
+    }
+
+    /// Whether this launch shows the setup assistant. A stored Remy preference
+    /// or speech model marks an existing install, which is recorded as set up.
+    /// A new install gets its language, speech model and right ⌥ key here,
+    /// before Settings reads them.
+    static func prepareSetupLaunch(
+        in defaults: UserDefaults,
+        preferredLanguages: [String],
+        hasNeuralEngine: Bool,
+        speechModelOnDisk: @autoclosure () -> Bool
+    ) -> Bool {
+        let decision = RemySetup.launchDecision(
+            storedCompletion: defaults.object(forKey: RemySetup.completedKey) as? Bool,
+            hasStoredPreferences: RemySetup.hasStoredPreferences { defaults.object(forKey: $0) != nil },
+            speechModelOnDisk: speechModelOnDisk()
+        )
+        if decision.provisionsNewInstallDefaults {
+            let language = RemySetup.initialLanguage(
+                preferredLanguages: preferredLanguages, hasNeuralEngine: hasNeuralEngine)
+            defaults.set(language.rawValue, forKey: Keys.selectedLanguage)
+            defaults.set(
+                RemySetup.recommendedModel(for: language, hasNeuralEngine: hasNeuralEngine).rawValue,
+                forKey: Keys.parakeetModelChoice)
+            if let data = try? JSONEncoder().encode([RemySetup.newInstallHotkeyBinding()]) {
+                defaults.set(data, forKey: Keys.hotkeyBindings)
+            }
+        }
+        if let completion = decision.completionToStore {
+            defaults.set(completion, forKey: RemySetup.completedKey)
+        }
+        return decision.presentsAssistant
     }
 
     private static func parakeetModelExistsOnDisk() -> Bool {
