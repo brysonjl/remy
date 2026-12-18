@@ -79,7 +79,10 @@ On the build Mac, with a signed Remy Dev build of the merged source:
   without a restart. Parakeet v2 and S1-mini downloaded in the background, the
   key step defaulted to right ⌥, and Home ended **Ready to dictate**.
 - **Existing installs.** Settings carried over from earlier versions do not
-  show the assistant (covered by `SetupAssistantTests`).
+  show the assistant (covered by `SetupAssistantTests`). The owner's Mac then
+  updated the published 0.4.3 in place to 0.5.0 through the update feed. It
+  opened on Home, **Ready to dictate**, with no setup assistant, and kept its
+  key (right ⌥, tap mode), speech model, remote cleanup server and custom words.
 - **Home.** The tidy-up switch downloaded S1-mini and turned on; a language
   change whose download failed (models folder made read-only) rolled back to
   the previous language and model with **Try Again**, and Try Again then
