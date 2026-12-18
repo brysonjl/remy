@@ -204,6 +204,24 @@ final class HomeTests: XCTestCase {
         XCTAssertTrue(text.hasSuffix("Tidy-up turns off, because the cleanup model only handles English."), text)
     }
 
+    // MARK: - Download progress
+
+    func testSpeechDownloadShowsPercentUntilTheEstimateStops() {
+        let early = RemySetup.speechDownloadProgress(model: .senseVoice, progress: 0.42)
+        XCTAssertEqual(early.progress, 0.42)
+        XCTAssertTrue(early.text.hasSuffix("42%"), early.text)
+
+        let capped = RemySetup.speechDownloadProgress(model: .senseVoice, progress: 0.9)
+        XCTAssertNil(capped.progress, "The estimate stops at 90%, so no percentage")
+        XCTAssertEqual(capped.text, "Finishing \(ParakeetModelChoice.senseVoice.displayName)\u{2026} this can take a few minutes")
+    }
+
+    func testRealProgressKeepsItsPercentage() {
+        // Parakeet v2 reports real progress, so 95% means 95%.
+        let real = RemySetup.speechDownloadProgress(model: .englishOnly, progress: 0.95)
+        XCTAssertEqual(real.progress, 0.95)
+    }
+
     // MARK: - Screen
 
     /// Writes Home to a PNG so the layout can be checked by eye.

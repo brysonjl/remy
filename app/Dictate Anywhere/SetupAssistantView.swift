@@ -180,6 +180,13 @@ struct SetupAssistantView: View {
                         .tint(DS.Colors.accentDeep)
                         .frame(width: 280)
                         .accessibilityLabel(status.text)
+                } else if !status.isDone {
+                    // Still working, with no honest percentage to show.
+                    ProgressView()
+                        .progressViewStyle(.linear)
+                        .tint(DS.Colors.accentDeep)
+                        .frame(width: 280)
+                        .accessibilityLabel(status.text)
                 }
             }
         } else if step == .welcome || step == .model || step == .cleanup, staysOnThisMac {

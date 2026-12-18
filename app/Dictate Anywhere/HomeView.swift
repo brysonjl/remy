@@ -285,12 +285,17 @@ struct HomeView: View {
                 Text(progress.text)
                     .font(DS.Fonts.ui(12.5))
                     .foregroundStyle(DS.Colors.textSecondary)
-                if let fraction = progress.progress {
-                    ProgressView(value: fraction)
-                        .progressViewStyle(.linear)
-                        .tint(DS.Colors.accentDeep)
-                        .accessibilityLabel(progress.text)
+                Group {
+                    if let fraction = progress.progress {
+                        ProgressView(value: fraction)
+                    } else {
+                        // Still working, with no honest percentage to show.
+                        ProgressView()
+                    }
                 }
+                .progressViewStyle(.linear)
+                .tint(DS.Colors.accentDeep)
+                .accessibilityLabel(progress.text)
             }
             .padding(.horizontal, DS.Spacing.rowHorizontal)
             .padding(.vertical, 12)
