@@ -50,7 +50,7 @@ doesn't rewrite: names, numbers, code and your meaning are preserved, and if
 cleanup ever fails you still get your original words.
 
 <p align="center">
-  <img src="docs/images/remy-cleanup.png" alt="Transcript Cleanup settings with a provider, model, cleanup instructions and custom vocabulary" width="600">
+  <img src="docs/images/remy-cleanup.png" alt="Transcript Cleanup settings with a custom provider, its server and model, and the models it offers" width="600">
 </p>
 
 ### 🎯 Knows where you're typing
