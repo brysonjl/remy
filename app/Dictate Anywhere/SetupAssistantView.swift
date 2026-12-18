@@ -203,7 +203,7 @@ struct SetupAssistantView: View {
                     Text("Hi, I\u{2019}m Remy.")
                         .font(DS.Fonts.display(30, .bold))
                         .foregroundStyle(DS.Colors.ink)
-                    Text("I type what you say, in any app. Let\u{2019}s get you set up \u{2014} it takes about a minute.")
+                    Text("I type what you say, in any app. Let\u{2019}s get you set up \u{2014} any downloads run in the background while you go.")
                         .font(DS.Fonts.ui(14.5))
                         .foregroundStyle(DS.Colors.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
