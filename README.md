@@ -34,8 +34,8 @@ you were typing in. No account, no subscription, no audio in the cloud.
 
 ### 🔒 Private by default
 
-Speech recognition runs entirely on your Mac with NVIDIA's Parakeet v2 model, or
-Apple's on-device speech recognition. It works offline, and your recordings are
+Speech recognition runs entirely on your Mac, with on-device models such as
+NVIDIA's Parakeet or Apple's own speech recognition. It works offline, and your recordings are
 never uploaded anywhere. Transcript cleanup can stay local too: use the built-in
 S1-mini model, Apple Intelligence or your own Ollama models. If you prefer a cloud
 model, bring your own OpenRouter or OpenAI-compatible provider. Only text is sent,
