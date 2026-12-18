@@ -1,6 +1,6 @@
 # Open source release readiness
 
-Remy's source is public, and 0.4.3 is available as an early beta prerelease DMG.
+Remy's source is public, and 0.5.0 is available as an early beta prerelease DMG.
 The public name is Remy, with bundle identifier `io.github.brysonjl.remy`
 (Dev: `.dev`). The first binary scope is Apple silicon with manual updates;
 Intel support and an automatic update feed require separate validation (see the
@@ -64,6 +64,9 @@ shortcuts, followed the same day; see the
 0.4.3, which keeps Nemotron models detected after a restart and makes keyed
 shortcuts need their exact modifiers, followed on 2026-12-15; see the
 [0.4.3 release record](../validation/results/2026-12-15-release-0.4.3/README.md).
+0.5.0, which adds a setup assistant for new installs and a Home page with the
+remaining settings under Advanced, followed on 2026-12-18; see the
+[0.5.0 release record](../validation/results/2026-12-18-release-0.5.0/README.md).
 
 | Gate | Required result |
 | --- | --- |
