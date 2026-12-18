@@ -3,6 +3,32 @@
 Remy's version numbers start at 0.1.0. Historical Dictate Anywhere release notes
 describe the upstream application.
 
+## 0.5.0 — 2026-12-18 (early beta prerelease)
+
+- **A setup assistant for new installs.** On first launch, **Set Me Up** picks
+  a speech model for the chosen language, downloads it and, for English, the
+  S1-mini cleanup model in the background, asks for Microphone and
+  Accessibility, sets right ⌥ (hold to talk) and ends with a practice box.
+  **Let me choose each step** walks the same steps one at a time. Installs with
+  existing settings never see it (PR #37).
+- **Home, with the rest under Advanced.** The window opens on Home: status, a
+  box to try dictation, the dictation key, microphone, language, a **Tidy up my
+  words** switch and custom words. Speech models, cleanup providers, prompts,
+  shortcuts and per-app styles are grouped under **Advanced** (PR #38).
+- **Language changes from Home.** Remy says what will change before you
+  confirm, downloads in the background, switches tidy-up together with the
+  language, and goes back to the previous language and model if the download
+  fails (PRs #38, #39).
+- **Plainer menu bar menu.** A status line and key hint, and clearer names such
+  as **Copy Last Dictation**, **Insert Without Tidying** and **Add a Word…**
+  (PR #38).
+- **Honest download progress.** Speech models without real progress say
+  "Finishing… this can take a few minutes" instead of sitting at 90% (PR #39).
+- **Xcode 27.3 accepted for builds and releases** (PR #41).
+
+See the [0.5.0 release record](validation/results/2026-12-18-release-0.5.0/README.md)
+for the published artifact and checks.
+
 ## 0.4.3 — 2026-12-15 (early beta prerelease)
 
 - **Nemotron models stay downloaded after a restart.** FluidAudio 0.18.6
