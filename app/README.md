@@ -13,8 +13,9 @@ and the validation records linked from the root README for scope and results.
 
 All commands below run from the **repository root**, one directory above this
 file. The build helper targets Apple silicon. Verified exact toolchain pairs are
-Xcode **27.1 (27A9275) / macOS SDK 27.0** and **27.2 (27B52) / macOS SDK 27.2**.
-The latter passed the full ordinary suite and unsigned Release build on 2026-11-05.
+Xcode **27.1 (27A9275) / macOS SDK 27.0**, **27.2 (27B52) / macOS SDK 27.2** and
+**27.3 (27C47) / macOS SDK 27.3**. 27.2 passed the full ordinary suite and unsigned
+Release build on 2026-11-05, and 27.3 on 2026-12-18.
 Hosted CI remains on the exact 27.1 baseline; local measurements do not establish
 a green hosted run or a clean-machine installation.
 
