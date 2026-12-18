@@ -62,7 +62,10 @@ struct SetupAssistantView: View {
         .onAppear(perform: loadInitialChoices)
         .onChange(of: step) { _, _ in updateHotkeyPhase() }
         .onChange(of: appState.activeEngine.isReady) { _, _ in updateHotkeyPhase() }
-        .onChange(of: appState.lastTranscript) { _, transcript in recordTryResult(transcript) }
+        .onChange(of: appState.lastTranscript) { _, transcript in
+            if step == .tryIt, !transcript.isEmpty { triedDictation = true }
+        }
+        .onChange(of: appState.setupAssistantPracticeDictation) { _, dictation in showTryResult(dictation?.text) }
     }
 
     // MARK: - Frame
@@ -806,15 +809,13 @@ struct SetupAssistantView: View {
         if step == .key { keyPressBaseline = appState.setupAssistantKeyPresses }
     }
 
-    /// Shows the dictation in the practice box even when pasting into
-    /// Remy's own window did not land, without doubling text that did.
-    private func recordTryResult(_ transcript: String) {
-        guard step == .tryIt, !transcript.isEmpty else { return }
+    /// Remy never pastes into its own window, so the try-it dictation
+    /// arrives here and is added to the practice box.
+    private func showTryResult(_ transcript: String?) {
+        guard step == .tryIt, let transcript, !transcript.isEmpty else { return }
         triedDictation = true
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1))
-            if tryText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { tryText = transcript }
-        }
+        let existing = tryText.trimmingCharacters(in: .whitespacesAndNewlines)
+        tryText = existing.isEmpty ? transcript : existing + " " + transcript
     }
 }
 

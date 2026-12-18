@@ -58,6 +58,8 @@ final class AppState {
     var setupAssistantKeyPresses = 0
     var setupAssistantDownloadTask: Task<Void, Never>?
     var setupAssistantDownloadError: String?
+    /// The latest try-it dictation, shown by the assistant itself.
+    var setupAssistantPracticeDictation: SetupAssistantPracticeDictation?
     /// The shortcut is only held back while the assistant is on screen.
     @ObservationIgnored var isSetupAssistantWindowVisible: () -> Bool = {
         guard let window = AppDelegate.mainSettingsWindow(in: NSApp.windows) else { return false }
@@ -2530,6 +2532,11 @@ final class AppState {
             guard permit.authorization.consumePaste() else { return }
             updateCancellationAvailability()
             result = await transcriptDeliveryOverride(processedText)
+        } else if destination.processIdentifier == nil, deliversDictationToSetupAssistant {
+            // Remy never pastes into its own window; the try-it step shows the
+            // text itself instead of copying it to the clipboard.
+            setupAssistantPracticeDictation = SetupAssistantPracticeDictation(text: processedText)
+            result = .success
         } else {
             result = await textInserter.insertText(
                 processedText, context: insertionContext, style: insertionStyle,

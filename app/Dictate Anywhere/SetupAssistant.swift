@@ -162,6 +162,13 @@ enum RemySetup {
     }
 }
 
+/// A try-it dictation. Each one is distinct, so saying the same words twice
+/// still shows up.
+struct SetupAssistantPracticeDictation: Equatable {
+    let id = UUID()
+    let text: String
+}
+
 /// What a dictation shortcut press does while the assistant is open.
 enum SetupAssistantHotkeyPhase {
     /// Before the key step: a press must not start a half-configured dictation.
@@ -203,6 +210,12 @@ extension AppState {
         case .dictate:
             return false
         }
+    }
+
+    /// A dictation started from the assistant's own window on the try-it step
+    /// goes to the assistant rather than the clipboard.
+    var deliversDictationToSetupAssistant: Bool {
+        isSetupAssistantPresented && setupAssistantHotkeyPhase == .dictate && isSetupAssistantWindowVisible()
     }
 
     /// Replaces the first dictation shortcut, keeping any others.

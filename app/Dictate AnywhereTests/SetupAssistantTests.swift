@@ -265,6 +265,28 @@ final class SetupAssistantTests: XCTestCase {
         XCTAssertFalse(appState.consumeSetupAssistantHotkey(), "A closed assistant never swallows the key")
     }
 
+    func testOnlyTheTryStepTakesDictationsFromRemysOwnWindow() {
+        let appState = AppState()
+        appState.isSetupAssistantWindowVisible = { true }
+        appState.setupAssistantHotkeyPhase = .dictate
+        XCTAssertFalse(appState.deliversDictationToSetupAssistant, "Closed assistant")
+
+        appState.isSetupAssistantPresented = true
+        XCTAssertTrue(appState.deliversDictationToSetupAssistant)
+
+        appState.setupAssistantHotkeyPhase = .practice
+        XCTAssertFalse(appState.deliversDictationToSetupAssistant)
+
+        appState.setupAssistantHotkeyPhase = .dictate
+        appState.isSetupAssistantWindowVisible = { false }
+        XCTAssertFalse(appState.deliversDictationToSetupAssistant)
+    }
+
+    func testRepeatedPracticeDictationsAreDistinct() {
+        XCTAssertNotEqual(SetupAssistantPracticeDictation(text: "Hello."),
+                          SetupAssistantPracticeDictation(text: "Hello."))
+    }
+
     func testApplyingAKeyReplacesOnlyTheFirstShortcut() {
         let settings = Settings.shared
         let saved = settings.hotkeyBindings
