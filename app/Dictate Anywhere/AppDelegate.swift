@@ -20,6 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var stopDictationMenuItem: NSMenuItem?
     private var useRawCleanupMenuItem: NSMenuItem?
     private var checkForUpdatesMenuItem: NSMenuItem?
+    private var statusMenuItem: NSMenuItem?
+    private var keyHintMenuItem: NSMenuItem?
+    private var finishSetupMenuItem: NSMenuItem?
+    private var tidyUpMenuItem: NSMenuItem?
     private var isTerminating = false
 
     override init() {
@@ -126,36 +130,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.delegate = self
 
+        let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        statusLine.isEnabled = false
+        statusMenuItem = statusLine
+        menu.addItem(statusLine)
+
+        let keyHint = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        keyHint.isEnabled = false
+        keyHintMenuItem = keyHint
+        menu.addItem(keyHint)
+
+        let finishItem = NSMenuItem(title: "Finish Setup…", action: #selector(finishSetup), keyEquivalent: "")
+        finishItem.target = self
+        finishSetupMenuItem = finishItem
+        menu.addItem(finishItem)
+
+        menu.addItem(NSMenuItem.separator())
+
         let showItem = NSMenuItem(title: "Open \(RemyIdentity.displayName)", action: #selector(showMainWindow), keyEquivalent: "")
         showItem.target = self
         menu.addItem(showItem)
 
-        let copyItem = NSMenuItem(title: "Copy Last Transcript", action: #selector(copyLastTranscript), keyEquivalent: "")
+        let copyItem = NSMenuItem(title: "Copy Last Dictation", action: #selector(copyLastTranscript), keyEquivalent: "")
         copyItem.target = self
         copyLastTranscriptMenuItem = copyItem
         menu.addItem(copyItem)
 
-        let stopItem = NSMenuItem(title: "Stop Dictation", action: #selector(stopDictation), keyEquivalent: "")
+        let stopItem = NSMenuItem(title: "Stop and Insert", action: #selector(stopDictation), keyEquivalent: "")
         stopItem.target = self
         stopDictationMenuItem = stopItem
         menu.addItem(stopItem)
 
-        let rawItem = NSMenuItem(title: "Use Raw Now", action: #selector(useRawCleanup), keyEquivalent: "")
+        let rawItem = NSMenuItem(title: "Insert Without Tidying", action: #selector(useRawCleanup), keyEquivalent: "")
         rawItem.target = self
         useRawCleanupMenuItem = rawItem
         menu.addItem(rawItem)
 
-        let cancelItem = NSMenuItem(title: "Cancel Dictation", action: #selector(cancelDictation), keyEquivalent: "")
+        let cancelItem = NSMenuItem(title: "Cancel", action: #selector(cancelDictation), keyEquivalent: "")
         cancelItem.target = self
         cancelDictationMenuItem = cancelItem
         menu.addItem(cancelItem)
 
-        let vocabItem = NSMenuItem(title: "Add Custom Vocabulary", action: #selector(showVocabularyPanel), keyEquivalent: "")
+        let vocabItem = NSMenuItem(title: "Add a Word…", action: #selector(showVocabularyPanel), keyEquivalent: "")
         vocabItem.target = self
         customVocabularyMenuItem = vocabItem
         menu.addItem(vocabItem)
 
         menu.addItem(NSMenuItem.separator())
+
+        let tidyItem = NSMenuItem(title: "Tidy Up My Words", action: #selector(toggleTidyUp), keyEquivalent: "")
+        tidyItem.target = self
+        tidyUpMenuItem = tidyItem
+        menu.addItem(tidyItem)
 
         let micItem = NSMenuItem(title: "Microphone", action: nil, keyEquivalent: "")
         let micSubmenu = NSMenu(title: "Microphone")
@@ -172,7 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(updateItem)
         }
 
-        let quitItem = NSMenuItem(title: "Quit", action: #selector(quitApp), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit \(RemyIdentity.displayName)", action: #selector(quitApp), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
 
@@ -313,6 +339,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Settings.shared.selectedMicrophoneUID = sender.representedObject as? String
     }
 
+    @objc private func finishSetup() {
+        appState.selectedPage = .home
+        showMainWindow()
+    }
+
+    @objc private func toggleTidyUp() {
+        appState.setTidyUp(!RemyHome.isTidyUpOn(appState.settings.transcriptPostProcessingMode))
+    }
+
     @objc private func showVocabularyPanel() {
         QuickVocabularyPanel.shared.toggle()
     }
@@ -327,7 +362,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension AppDelegate: NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         if let statusMenu = statusItem?.menu, menu === statusMenu {
-            copyLastTranscriptMenuItem?.isEnabled = !AppState.lastTranscriptForMenuBar.isEmpty
+            let status = appState.serviceStatus
+            statusMenuItem?.title = status.text
+            statusMenuItem?.image = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 8, weight: .regular)
+                    .applying(NSImage.SymbolConfiguration(paletteColors: [NSColor(status.color)])))
+            let keyHint = RemyHome.talkHint(for: appState.settings.hotkeyBindings.first)
+            keyHintMenuItem?.title = keyHint ?? ""
+            keyHintMenuItem?.isHidden = keyHint == nil || (status != .ready && status != .loadsOnFirstDictation)
+            finishSetupMenuItem?.isHidden = status != .setupNeeded
+            let tidyUpIsOn = RemyHome.isTidyUpOn(appState.settings.transcriptPostProcessingMode)
+            tidyUpMenuItem?.state = tidyUpIsOn ? .on : .off
+            tidyUpMenuItem?.isHidden = !SidebarPage.aiPostProcessing.isVisible(for: appState.settings.engineChoice)
             stopDictationMenuItem?.isHidden = !appState.canStopDictation
             cancelDictationMenuItem?.isHidden = !appState.canCancelDictation
             useRawCleanupMenuItem?.isHidden = !appState.canUseRawCleanup
@@ -336,14 +382,7 @@ extension AppDelegate: NSMenuDelegate {
             } else {
                 checkForUpdatesMenuItem?.title = "Check for Updates…"
             }
-            checkForUpdatesMenuItem?.isEnabled = SoftwareUpdater.shared.canCheckForUpdates
-                || SoftwareUpdater.shared.availableUpdateVersion != nil
-            customVocabularyMenuItem?.isHidden =
-                Settings.shared.engineChoice != .assemblyAI
-                && !Settings.shared
-                    .transcriptPostProcessingMode
-                    .supportedFeatures
-                    .contains(.customVocabulary)
+            customVocabularyMenuItem?.isHidden = !appState.usesWordList
             return
         }
 
@@ -370,6 +409,27 @@ extension AppDelegate: NSMenuDelegate {
             item.state = selectedUID == device.uid ? .on : .off
             menu.addItem(item)
         }
+    }
+}
+
+// MARK: - NSMenuItemValidation
+
+/// The status menu enables items automatically, so availability is decided
+/// here; setting `isEnabled` directly would be overridden.
+extension AppDelegate: NSMenuItemValidation {
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem === copyLastTranscriptMenuItem {
+            return !AppState.lastTranscriptForMenuBar.isEmpty
+        }
+        if menuItem === checkForUpdatesMenuItem {
+            return SoftwareUpdater.shared.canCheckForUpdates
+                || SoftwareUpdater.shared.availableUpdateVersion != nil
+        }
+        if menuItem === tidyUpMenuItem {
+            return RemyHome.isTidyUpOn(appState.settings.transcriptPostProcessingMode)
+                || (appState.tidyUpModeToTurnOn != .none && appState.setupDownloadTask == nil)
+        }
+        return true
     }
 }
 
