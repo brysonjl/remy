@@ -20,6 +20,7 @@ Full validation requires Apple Silicon and one exact measured pair:
 
 - **Xcode 27.1 (27A9275), macOS SDK 27.0**: original validated baseline and hosted CI selection.
 - **Xcode 27.2 (27B52), macOS SDK 27.2**: local full suite (1,128 tests, 60 opt-in skips, zero failures) and unsigned Release build passed on 2026-11-05.
+- **Xcode 27.3 (27C47), macOS SDK 27.3**: `run.sh` passed on 2026-12-18 at edca68a: unsigned Debug and Release builds, full suite (1,317 tests, 60 opt-in skips, zero failures) and the offline harness (49 tests).
 
 Other builds, including the hosted 27.2 release candidate 27B48, are not accepted.
 The check validates the compiler/build and SDK together; no arbitrary version

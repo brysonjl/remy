@@ -18,8 +18,8 @@ Report vulnerabilities using [SECURITY.md](SECURITY.md).
 
 ## Build and verify
 
-The currently verified workflow targets Apple silicon and Xcode 27.2 (27B52).
-Earlier validation used Xcode 27.1; the README records the current supported
+The currently verified workflow targets Apple silicon and Xcode 27.3 (27C47).
+Earlier validation used Xcode 27.1 and 27.2; the README records the current supported
 toolchain and successful local checks. A deployment target of macOS 14 is not evidence
 that every intervening OS release has been tested. Follow the README for Xcode
 setup, dependency resolution, and optional local signing. From the repository root:

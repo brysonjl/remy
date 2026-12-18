@@ -30,9 +30,10 @@ mark the eventual GitHub release **prerelease** for a beta. These explicit overr
 avoid accidentally publishing the inherited version and do not change development
 project metadata. Record the chosen version in the candidate notes and tag.
 
-Use one verified arm64 pair: Xcode **27.1 (27A9275) / SDK 27.0**, or
-**27.2 (27B52) / SDK 27.2**. The latter passed the local full ordinary suite
-and unsigned Release build on 2026-11-05. Full hosted validation remains on
+Use one verified arm64 pair: Xcode **27.1 (27A9275) / SDK 27.0**,
+**27.2 (27B52) / SDK 27.2** or **27.3 (27C47) / SDK 27.3**. 27.2 passed the
+local full ordinary suite and unsigned Release build on 2026-11-05, and 27.3 on
+2026-12-18. Full hosted validation remains on
 GitHub's `xcode-27` preview image with the exact 27.1 directory; a green hosted
 run is still required. The image's listed 27.2 candidate 27B48 is not the measured
 local 27B52 build and is not accepted by preflight. See [foundation checks](../validation/foundation-checks/README.md).

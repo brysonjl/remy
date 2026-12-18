@@ -104,9 +104,10 @@ if a.toolchain:
     supported = {
         'Xcode 27.1\nBuild version 27A9275': '27.0',
         'Xcode 27.2\nBuild version 27B52': '27.2',
+        'Xcode 27.3\nBuild version 27C47': '27.3',
     }
     require(version in supported,
-            'Requires measured Xcode 27.1 (27A9275) or 27.2 (27B52); select the documented DEVELOPER_DIR.')
+            'Requires measured Xcode 27.1 (27A9275), 27.2 (27B52) or 27.3 (27C47); select the documented DEVELOPER_DIR.')
     sdk = subprocess.check_output(['xcrun', '--sdk', 'macosx', '--show-sdk-version'], text=True).strip()
-    require(sdk == supported[version], 'SDK must match the measured compiler pair: 27.1/SDK 27.0 or 27.2/SDK 27.2.')
+    require(sdk == supported[version], 'SDK must match the measured compiler pair: 27.1/SDK 27.0, 27.2/SDK 27.2 or 27.3/SDK 27.3.')
     print(f'Measured {version.replace(chr(10), " / ")}, macOS SDK {sdk} and arm64 host verified.')

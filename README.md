@@ -168,8 +168,9 @@ More detail: [architecture and session contracts](docs/architecture.md),
 ## Build from source
 
 You need an Apple silicon Mac and full Xcode. The build is verified with
-**Xcode 27.1 (27A9275), Swift 6.4, macOS 27.0 SDK** and **Xcode 27.2 (27B52),
-Swift 6.4.2, macOS 27.2 SDK**. The first build needs internet access to fetch
+**Xcode 27.1 (27A9275), Swift 6.4, macOS 27.0 SDK**, **Xcode 27.2 (27B52),
+Swift 6.4.2, macOS 27.2 SDK** and **Xcode 27.3 (27C47), Swift 6.4.4, macOS 27.3
+SDK**. The first build needs internet access to fetch
 dependencies.
 
 To compile and run the tests without a signing certificate:
